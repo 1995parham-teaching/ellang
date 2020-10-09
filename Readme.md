@@ -32,5 +32,15 @@ expressions are added first).<br/>
 So suppose you define two regex for '=' and '==', if the rules are defined by strings everything is ok but if they are 
 defined by functions then you should be careful to put '==' rule before '=' rule. 
 
+##### Reserved words
+We most probably have some reserved word in our language like 'IF' and also have some names that the user can identify 
+for example the word price in a line of code like 'int price = 100;'. To handle these words I have a dictionary for reserved 
+words the key 'if' has the value 'IF' and added another token named 'ID', the token 'ID' includes all the names starting 
+with a letter or underline then have zero or more letter, underline or digit in the rest, **what about the reserved words?**
+In the ID token function we check that if the 'ID' is a reserved word we change the type to the type of the reserved word.
+
+**Note**: Do not write individual rules for reserved words, It's strange but if you write a rule like t_FOR = r'for' then 
+this will be triggered for a word like 'forget' 😐.
+
 
 

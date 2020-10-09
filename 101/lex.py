@@ -4,16 +4,24 @@
 # ------------------------------------------------------------
 import ply.lex as lex
 
+reserved = {
+    'if': 'IF',
+    'then': 'THEN',
+    'else': 'ELSE',
+    'while': 'WHILE',
+}
+
 # List of token names. This is always required
-tokens = (
-    'NUMBER',
-    'PLUS',
-    'MINUS',
-    'TIMES',
-    'DIVIDE',
-    'LPAREN',
-    'RPAREN',
-)
+tokens = [
+             'NUMBER',
+             'PLUS',
+             'MINUS',
+             'TIMES',
+             'DIVIDE',
+             'LPAREN',
+             'RPAREN',
+             'ID',
+         ] + list(reserved.values())
 
 # Regular experession rules for tokens
 t_PLUS = r'\+'
@@ -30,6 +38,12 @@ t_RPAREN = r'\)'
 def t_NUMBER(t):
     r'\d+'
     t.value = int(t.value)
+    return t
+
+
+def t_ID(t):
+    r'[a-zA-Z_][a-zA-Z_0-9]*'
+    t.type = reserved.get(t.value, 'ID')  # Check for reserved words
     return t
 
 
@@ -54,8 +68,8 @@ lexer = lex.lex()
 
 # Test it out
 data = '''
-3 + 4 * 10
-  + -20 *2
+if 3 + 4 * 10
+  + -20 *2 then price
 '''
 
 # Give the lexer some input
@@ -68,7 +82,5 @@ while True:
         break  # No more input
     print(tok.type, tok.value, tok.lineno, tok.lexpos)
 
-
 # for tok in lexer:
 #     print(tok)
-
