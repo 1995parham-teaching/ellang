@@ -46,6 +46,15 @@ this will be triggered for a word like 'forget' 😐.
 The user may like to have write comments among his lines of codes that should be discarded by the compiler, it's easily
 done by defining a token rule that returns no value.
 
+##### Line number
+lex.py knows nothing about what constitutes a line as result can't understand the line number, if you don't define a rule 
+for '\n' it will consider it as an Illegal character
+
+##### Ignored characters
+the t_ignore rule is used for characters that should completely be ignored for example whitespace.<br/>
+**Note**:the characters given in t_ignore are not ignored when such characters are part of other regular expression patterns.
+For example, if you had a rule to capture quoted text, that pattern can include the ignored characters
+
 
 
 
