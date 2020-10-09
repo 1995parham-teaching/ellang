@@ -75,7 +75,7 @@ t_ignore = ' \t'
 # Error handling rule
 def t_error(t):
     print("Illegal character '%s'", t.value[0])
-    t.lexer.skip(1)
+    t.lexer.skip(1)  # Skip ahead one character
 
 
 # Build the lexer

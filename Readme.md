@@ -62,5 +62,7 @@ of them.We can specify them using the `literals` keyword.Literals are checked af
 returned, both its type and value attributes are set to the character itself.It's possible to write token functions for 
 literals but remember to set the token type appropriately.
 
+##### Error handling
 
+The t_error() function is used to handle lexing errors.The t.value contains the rest of the input string
 
