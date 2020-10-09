@@ -24,6 +24,8 @@ tokens = [
              'COMMENT',
          ] + list(reserved.values())
 
+literals = "{}"
+
 # Regular experession rules for tokens
 t_PLUS = r'\+'
 t_MINUS = r'-'
@@ -54,6 +56,12 @@ def t_ID(t):
 #     pass
 #     # No return value. Token discarded
 
+def t_lbrace(t):
+    r'\{'
+    t.type = '{'  # Set token type to the expected literal
+    return t
+
+
 # Define a rule so we can track line numbers
 def t_newline(t):
     r'\n+'
@@ -78,7 +86,7 @@ data = '''
 if 3 + 4 * 10
   + -20 *2 then price
   # this is a comment
-  hi
+  hi {}{{
 '''
 
 # Give the lexer some input

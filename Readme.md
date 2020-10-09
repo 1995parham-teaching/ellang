@@ -51,11 +51,16 @@ lex.py knows nothing about what constitutes a line as result can't understand th
 for '\n' it will consider it as an Illegal character
 
 ##### Ignored characters
-the t_ignore rule is used for characters that should completely be ignored for example whitespace.<br/>
+The t_ignore rule is used for characters that should completely be ignored for example whitespace.<br/>
 **Note**:the characters given in t_ignore are not ignored when such characters are part of other regular expression patterns.
 For example, if you had a rule to capture quoted text, that pattern can include the ignored characters
 
-
+##### Literal characters
+A literal character is simply a single character that is returned "as is", there may be so many literal characters in your 
+language, it will be boring and time consuming to define them as a token and then define a regex rule for each and every
+of them.We can specify them using the `literals` keyword.Literals are checked after all the regex rules.When a literal is 
+returned, both its type and value attributes are set to the character itself.It's possible to write token functions for 
+literals but remember to set the token type appropriately.
 
 
 
