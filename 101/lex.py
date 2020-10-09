@@ -21,6 +21,7 @@ tokens = [
              'LPAREN',
              'RPAREN',
              'ID',
+             'COMMENT',
          ] + list(reserved.values())
 
 # Regular experession rules for tokens
@@ -30,6 +31,7 @@ t_TIMES = r'\*'
 t_DIVIDE = r'/'
 t_LPAREN = r'\('
 t_RPAREN = r'\)'
+t_ignore_COMMENT = r'\#.*'
 
 
 # A regular expression rule with some action code
@@ -46,6 +48,11 @@ def t_ID(t):
     t.type = reserved.get(t.value, 'ID')  # Check for reserved words
     return t
 
+
+# def t_COMMENT(t):
+#     r'\#.*'
+#     pass
+#     # No return value. Token discarded
 
 # Define a rule so we can track line numbers
 def t_newline(t):
@@ -70,6 +77,8 @@ lexer = lex.lex()
 data = '''
 if 3 + 4 * 10
   + -20 *2 then price
+  # this is a comment
+  hi
 '''
 
 # Give the lexer some input

@@ -42,5 +42,11 @@ In the ID token function we check that if the 'ID' is a reserved word we change 
 **Note**: Do not write individual rules for reserved words, It's strange but if you write a rule like t_FOR = r'for' then 
 this will be triggered for a word like 'forget' 😐.
 
+##### Comment
+The user may like to have write comments among his lines of codes that should be discarded by the compiler, it's easily
+done by defining a token rule that returns no value.
+
+
+
 
 
