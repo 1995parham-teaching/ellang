@@ -1,0 +1,11 @@
+from lexer import *
+
+# Build the lexer and tyr it out
+
+data = '''
+if 3 + 4 * 10
+  + -20 *2 then price
+  # this is a comment
+  hi {}{{
+'''
+m = MyLexer()
