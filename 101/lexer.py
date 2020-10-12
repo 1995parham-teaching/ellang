@@ -6,6 +6,9 @@ import ply.lex as lex
 
 
 class MyLexer:
+    def __init__(self):
+        self.num_count = 0
+
     reserved = {
         'if': 'IF',
         'then': 'THEN',
@@ -42,6 +45,7 @@ class MyLexer:
     # t is an instance of LexToken
     def t_NUMBER(self, t):
         r'\d+'
+        self.num_count += 1
         t.value = int(t.value)
         return t
 
