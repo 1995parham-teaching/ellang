@@ -3,6 +3,7 @@
 # numbers and +,-,*,/
 # ------------------------------------------------------------
 import ply.lex as lex
+import ply.yacc as yacc
 
 
 class MyLexer:
@@ -96,6 +97,45 @@ class MyLexer:
         #     print(tok)
 
 
+class MyParser:
+    # Build the lexer and try it out
+    data = '''
+    if 3 + 4 * 10
+      + -20 *2 then price
+      # this is a comment
+      hi {}{{
+    '''
+
+    m = MyLexer()
+    m.build()
+    m.test(data)
+
+    tokens = m.tokens
+
+    def __init__(self):
+        pass
+
+    def p_program(self, p):
+        "program : exp"
+        print("program : exp")
+
+    def p_exp_sum(self, p):
+        "exp : exp PLUS exp"
+        print("exp : exp PLUS exp")
+
+    def p_exp_integer(self, p):
+        "exp : NUMBER"
+        print("exp : NUMBER")
+
+    def p_error(self, p):
+        print(p.value)
+        raise Exception("Invalid grammer")
+
+    def build(self, **kwargs):
+        self.parser = yacc.yacc(module=self, **kwargs)
+        return self.parser
+
+
 # Build the lexer and try it out
 data = '''
 if 3 + 4 * 10
@@ -103,7 +143,10 @@ if 3 + 4 * 10
   # this is a comment
   hi {}{{
 '''
+#
+# m = MyLexer()
+# m.build()
+# m.test(data)
 
-m = MyLexer()
-m.build()
-m.test(data)
+parser = MyParser()
+parser.build().parse(data)

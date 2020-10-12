@@ -13,7 +13,7 @@ I'm a newbie so I decided to first write a compiler for a very simple language a
 going to put my exercises in the 101 folder. In this folder I want to write a compiler for a simple calculator which can
 only do plus, minus, times and division.
 
-#### Tokenizer
+### Tokenizer
 The vary first thing a compiler needs to do is to tokenize the input. To do this it needs a `TOKEN LIST` that defines all 
 of the possible token names.
 **Note**: Everything in here is so implicit 😠. For example to define the token list we should write `tokens` 😐 or to 
@@ -63,6 +63,7 @@ returned, both its type and value attributes are set to the character itself.It'
 literals but remember to set the token type appropriately.
 
 ##### Error handling
-
 The t_error() function is used to handle lexing errors.The t.value contains the rest of the input string
 
+### Parser
+I think for lexer part I have done enough now It's time to go to parse phase.
