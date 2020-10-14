@@ -119,6 +119,8 @@ class MyParser:
 
     def p_expression_plus(self, p):
         'expression : expression PLUS term'
+        #    ^            ^       ^     ^
+        #   p[0]         p[1]    p[2]  p[3]
         p[0] = p[1] + p[3]
 
     def p_expression_minus(self, p):
@@ -129,13 +131,13 @@ class MyParser:
         'expression : term'
         p[0] = p[1]
 
-    def p_term_times(self, p):
-        'term : term TIMES factor'
-        p[0] = p[1] * p[3]
-
-    def p_term_div(self, p):
-        'term : term DIVIDE factor'
-        p[0] = p[1] / p[3]
+    def p_times_div_operators(self, p):
+        '''term : term TIMES factor
+                | term DIVIDE factor'''
+        if p[2] == '*':
+            p[0] = p[1] * p[3]
+        elif p[2] == '/':
+            p[0] = p[1] / p[3]
 
     def p_term_factor(self, p):
         'term : factor'
@@ -152,6 +154,14 @@ class MyParser:
     # Error rule for syntax errors
     def p_error(self, p):
         print("Syntax error in input")
+
+    def p_empty(self, p):
+        'empty :'
+        pass
+
+    # def p_optitem(self, p):
+    #     'optitem : item'
+    #     '        | empty'
 
     # Build the parser
     def build(self, **kwargs):

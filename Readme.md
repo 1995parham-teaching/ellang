@@ -78,3 +78,32 @@ Take a close look at the bottom example:<br/>
 
 
 ![](images/shift-reduce.png)
+
+##### Parsing methods
+Each grammar rule is defined by a function where the docstring to that function contains the appropriate context-free grammar
+specification.The statements that make up the function body implement the semantic actions of the rule.Each function accepts
+a single argument `p` that is a sequence containing the values of each grammar symbol in the corresponding rule.
+
+##### How does yacc work
+yacc.yacc() function looks at the module and attempts to construct all of the LR parsing tables for the grammar. The first 
+time yacc.yacc() is invoked, you get the message `Generating LALR tables` since table construction is expensive, the resulting
+parsing table is written to a file called parsetab.py. In addition, a debugging file called parser.out is created. On subsequent
+executions, yacc will reload the table from parsetab.py.<br/>
+If any errors are detected in your grammar specification, yacc.py will raise an exception.Some of the errors include:<br/>
+
+. Duplicated function names
+. Ambiguous grammar
+. Badly specified grammar rules
+. Infinite recursion
+. Unused rules and tokens
+. Undefined rules and tokens
+
+##### Combining grammar rule functions
+If parsing performance is a concern, you should resist to put too much conditional processing into a single grammar rule.
+When you add checks to see which grammar rule is being handled, you are actually duplicating the work that the parser has 
+already performed.
+
+##### Empty productions
+One of the things you may like to do is having `epsilon` but in the lex part we didn't define any token for that purpose.
+Well, there is no need you can simply write empty rules anywhere by specifying an empty right hand side but [dabeaz](https://github.com/dabeaz)
+suggests to write an "empty" rule and use that to denote an empty production he says it's easier to read
