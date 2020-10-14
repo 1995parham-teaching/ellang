@@ -67,3 +67,14 @@ The t_error() function is used to handle lexing errors.The t.value contains the 
 
 ### Parser
 I think for lexer part I have done enough now It's time to go to parse phase.
+
+##### Parsing basics 
+Syntax is usually specified in terms of a BNF grammar.<br/>
+yacc uses a parsing technique known as LR-parsing or shift-reduce parsing.LR parsing is a bottom up technique that tries
+to recognize the right-hand-side of various grammar rules. Whenever a valid right-hand-side is found in the input, the 
+appropriate action code is triggered and the grammar symbols are replaced by the grammar symbol on the left-hand-side.
+Take a close look at the bottom example:<br/>
+![](images/grammar.png)<br/>
+
+
+![](images/shift-reduce.png)
