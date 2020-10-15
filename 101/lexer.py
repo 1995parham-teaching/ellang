@@ -183,3 +183,25 @@ class MyParser:
 parser = MyParser()
 parser.build()
 parser.test()
+
+
+class AmbiguousGrammarParser:
+    # Get the token map from the lexer. This is required.
+    tokens = m.tokens
+
+    # This specifies that PLUS/MINUS have the same precedence level and are left-associative
+    # Tokens are ordered from lowest to highest precedence
+    precedence = (
+        ('left', 'PLUS', 'MINUS'),
+        ('left', 'TIMES', 'DIVIDE'),
+    )
+
+    def __init__(self):
+        pass
+
+    def p_expression(self, p):
+        '''expression : expression PLUS expression
+                      | expression MINUS expression
+                      | expression TIMES expression
+                      | expression DIVIDE expression
+                      | NUMBER'''

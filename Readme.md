@@ -107,3 +107,11 @@ already performed.
 One of the things you may like to do is having `epsilon` but in the lex part we didn't define any token for that purpose.
 Well, there is no need you can simply write empty rules anywhere by specifying an empty right hand side but [dabeaz](https://github.com/dabeaz)
 suggests to write an "empty" rule and use that to denote an empty production he says it's easier to read
+
+##### Dealing with ambiguity
+Look at the grammar defined in the "AmbiguousGrammarParser" in lexer.py, this grammar is ambiguous. For example in "3 * 4 + 5",
+there is no way to tell how the operators are supposed to be grouped.In case of an ambiguous grammar yacc.py will print 
+messages about "shif/reduce conflict" or "reduce/reduce conflict".A shift/reduce conflict is caused when the parser generator 
+can't decide whether or not to reduce a rule or shift a symbol on the parsing stack.By default all shift/reduce conflicts 
+are resolved in favor of shifting.To resolve ambiguity yacc.py allows individual tokens to be assigned a precedence level 
+and associativity.
