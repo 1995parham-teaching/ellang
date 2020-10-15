@@ -4,6 +4,7 @@
 # ------------------------------------------------------------
 import ply.lex as lex
 import ply.yacc as yacc
+from past.builtins import raw_input
 
 
 class MyLexer:
@@ -180,4 +181,5 @@ class MyParser:
 
 
 parser = MyParser()
-# parser.build().parse(data)
+parser.build()
+parser.test()
