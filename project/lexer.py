@@ -67,9 +67,9 @@ class Lexer:
     t_NE = r'!='
     t_LCB = r'{'
     t_RCB = r'}'
-    t_LRB = r'('
-    t_RRB = r')'
-    t_LSB = r'['
+    t_LRB = r'\('
+    t_RRB = r'\)'
+    t_LSB = r'\['
     t_RSB = r']'
     t_SEMICOLON = r';'
     t_COMMA = r','
@@ -81,6 +81,16 @@ class Lexer:
 
     def t_error(self, t):
         print("Illegal character '%s'", t.value[0])
+        t.lexer.skip(1)
+
+    def t_ILLEGAL(self, t):
+        r'\d+[a-zA-Z_]'
+        print("ERROR")
+        t.lexer.skip(1)
+
+    def t_ILLEGALOPERATOR(self, t):
+        r'[\%\/\+\-\*][\%\/\+\-\*]+'
+        print("ERROR")
         t.lexer.skip(1)
 
     def t_ID(self, t):
