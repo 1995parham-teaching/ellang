@@ -8,8 +8,6 @@ class Lexer:
         'bool': 'BOOLEAN',
         'void': 'VOID',
         'fun': 'FUNCTION',
-        'True': 'TRUE',
-        'False': 'FALSE',
         'print': 'PRINT',
         'return': 'RETURN',
         'main': 'MAIN',
@@ -30,6 +28,8 @@ class Lexer:
                  'ID',
                  'INTEGERNUMBER',
                  'FLOATNUMBER',
+                 'TRUE',
+                 'FALSE',
                  'ASSIGN',
                  'SUM',
                  'SUB',
@@ -88,8 +88,8 @@ class Lexer:
         print("ERROR")
         t.lexer.skip(1)
 
-    def t_ILLEGALOPERATOR(self, t):
-        r'[\%\/\+\-\*][\%\/\+\-\*]+'
+    def t_ILLEGALOPERATORWITHSPACE(self, t):
+        r'[\%\/\+\-\*](\s*[\%\/\+\-\*]+)+'
         print("ERROR")
         t.lexer.skip(1)
 
@@ -98,15 +98,38 @@ class Lexer:
         t.type = self.reserved.get(t.value, 'ID')
         return t
 
+    def t_ILLEGALNUMBER(self, t):
+        r'\d{1,9}\.\d*\.\S*'
+        print("ERROR")
+        t.lexer.skip(1)
+
+    def t_LONGNUMBER(self, t):
+        r'\d{10}\S*'
+        print("ERROR")
+        t.lexer.skip(1)
+
+    def t_TRUE(self, t):
+        r'True'
+        return t
+
+    def t_FALSE(self, t):
+        r'False'
+        return t
+
+    def t_ILLEGALID(self, t):
+        r'[A-Z]\S*'
+        print("ERROR")
+        t.lexer.skip(1)
+
+    def t_FLOATNUMBER(self, t):
+        r'\d{1,9}\.\d+'
+        t.value = float(t.value)
+        return t
+
     # - and + before number ??
     def t_INTEGERNUMBER(self, t):
         r'\d{1,9}'
         t.value = int(t.value)
-        return t
-
-    def t_FLOATNUMBER(self, t):
-        r'\d{1,9}.\d+'
-        t.value = float(t.value)
         return t
 
     def build(self, **kwargs):
