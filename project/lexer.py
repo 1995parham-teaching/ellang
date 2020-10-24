@@ -50,6 +50,7 @@ class Lexer:
                  'RSB',
                  'SEMICOLON',
                  'COMMA',
+                 'COLON',
                  'ERROR',
              ] + list(reserved.values())
 
@@ -73,6 +74,7 @@ class Lexer:
     t_RSB = r']'
     t_SEMICOLON = r';'
     t_COMMA = r','
+    t_COLON = r':'
     t_ignore = ' \t'
 
     def t_newline(self, t):
