@@ -84,14 +84,13 @@ class Lexer:
         t.lexer.skip(1)
 
     def t_ILLEGAL(self, t):
-        r'\d+[a-zA-Z_]'
+        r'\d+[a-zA-Z_]+'
         print("ERROR")
         t.lexer.skip(1)
 
-    def t_ILLEGALOPERATORWITHSPACE(self, t):
+    def t_ILLEGALOPERATOR(self, t):
         r'[\%\/\+\-\*](\s*[\%\/\+\-\*]+)+'
         print("ERROR")
-        t.lexer.skip(1)
 
     def t_ID(self, t):
         r'[a-z_][a-zA-Z_0-9]*'
