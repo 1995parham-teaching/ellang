@@ -43,13 +43,13 @@ class Lexer:
                  'EQ',
                  'NE',
                  'LCB',
-                 'RCB'
+                 'RCB',
                  'LRB',
                  'RRB',
                  'LSB',
                  'RSB',
                  'SEMICOLON',
-                 'COMMA'
+                 'COMMA',
                  'ERROR',
              ] + list(reserved.values())
 
