@@ -6,7 +6,6 @@ class Lexer:
         'int': 'INTEGER',
         'float': 'FLOAT',
         'bool': 'BOOLEAN',
-        'void': 'VOID',
         'fun': 'FUNCTION',
         'print': 'PRINT',
         'return': 'RETURN',
