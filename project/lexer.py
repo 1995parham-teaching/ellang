@@ -86,12 +86,11 @@ class Lexer:
 
     def t_ILLEGAL(self, t):
         r'\d+[a-zA-Z_]+'
-        print("ERROR")
-        t.lexer.skip(1)
+        print("ERROR, ID starting with digit")
 
     def t_ILLEGALOPERATOR(self, t):
         r'[\%\/\+\-\*](\s*[\%\/\+\-\*]+)+'
-        print("ERROR")
+        print("ERROR, Operators beside each other")
 
     def t_ID(self, t):
         r'[a-z_][a-zA-Z_0-9]*'
@@ -99,14 +98,12 @@ class Lexer:
         return t
 
     def t_ILLEGALNUMBER(self, t):
-        r'\d{1,9}\.\d*\.\S*'
-        print("ERROR")
-        t.lexer.skip(1)
+        r'\d{1,9}\.\d*\.\d*'
+        print("ERROR, more than one point in a float number")
 
     def t_LONGNUMBER(self, t):
-        r'\d{10}\S*'
-        print("ERROR")
-        t.lexer.skip(1)
+        r'\d{10}\d*'
+        print("ERROR, long number")
 
     def t_TRUE(self, t):
         r'True'
@@ -117,9 +114,8 @@ class Lexer:
         return t
 
     def t_ILLEGALID(self, t):
-        r'[A-Z]\S*'
-        print("ERROR")
-        t.lexer.skip(1)
+        r'[A-Z][0-9a-zA-Z_]*'
+        print("ERROR, ID staring with capital letter")
 
     def t_FLOATNUMBER(self, t):
         r'\d{1,9}\.\d+'

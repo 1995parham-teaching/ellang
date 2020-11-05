@@ -1,6 +1,6 @@
 from project.lexer import Lexer
 
-file = open('project/test.txt')
+file = open('test.txt')
 data = file.read()
 file.close()
 
