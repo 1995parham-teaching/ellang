@@ -102,7 +102,7 @@ class Lexer:
         print("ERROR, more than one point in a float number")
 
     def t_LONGNUMBER(self, t):
-        r'\d{10}\d*'
+        r'\d{10}[0-9.]*'
         print("ERROR, long number")
 
     def t_TRUE(self, t):
