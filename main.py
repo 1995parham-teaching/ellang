@@ -3,7 +3,6 @@ from project.lexer import Lexer
 
 try:
     input_file = sys.argv[1]
-    print(input_file)
 except:
     input_file = 'test1.txt'
 

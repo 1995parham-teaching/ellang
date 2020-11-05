@@ -1,0 +1,42 @@
+ERROR, ID starting with digit
+LexToken(SUM,'+',1,4)
+LexToken(ID,'b',1,6)
+LexToken(EQ,'==',1,8)
+LexToken(INTEGERNUMBER,9,1,11)
+LexToken(WHILE,'while',3,14)
+LexToken(LRB,'(',3,20)
+LexToken(RRB,')',3,21)
+LexToken(ID,'_x',5,24)
+ERROR, Operators beside each other
+LexToken(ID,'x_',5,29)
+ERROR, more than one point in a float number
+LexToken(SUB,'-',7,39)
+LexToken(FLOATNUMBER,0.0,7,41)
+ERROR, ID staring with capital letter
+LexToken(FOR,'for',9,50)
+LexToken(RSB,']',9,54)
+LexToken(SUB,'-',9,55)
+LexToken(INTEGERNUMBER,90,9,56)
+LexToken(LSB,'[',9,58)
+LexToken(AND,'and',11,61)
+LexToken(OR,'or',11,65)
+LexToken(SUB,'-',11,68)
+LexToken(EQ,'==',11,69)
+LexToken(ID,'c',13,73)
+ERROR, Operators beside each other
+LexToken(SEMICOLON,';',13,77)
+ERROR, ID staring with capital letter
+LexToken(SUM,'+',15,85)
+ERROR, long number
+LexToken(INTEGERNUMBER,5,17,102)
+LexToken(NE,'!=',17,103)
+LexToken(NOT,'not',17,105)
+LexToken(TRUE,'True',17,109)
+LexToken(INTEGERNUMBER,9,19,115)
+ERROR, Operators beside each other
+LexToken(INTEGERNUMBER,8,19,123)
+LexToken(ID,'_',19,125)
+LexToken(FUNCTION,'fun',21,128)
+LexToken(MUL,'*',21,132)
+LexToken(LE,'<=',21,134)
+LexToken(INTEGERNUMBER,0,21,137)
