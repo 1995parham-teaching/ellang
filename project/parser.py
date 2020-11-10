@@ -1,9 +1,15 @@
 import ply.yacc as yacc
+from past.builtins import raw_input
 
+from project.lexer import Lexer
+
+m = Lexer()
+m.build()
 
 class Parser:
-    def __init__(self, tokens):
-        self.tokens = tokens
+    tokens = m.tokens
+    # def __init__(self, tokenss):
+    #     tokens = tokenss
 
     def p_program(self, p):
         'program : declist MAIN LRB RRB block'
@@ -70,7 +76,7 @@ class Parser:
 
     def p_stmtlist(self, p):
         '''stmtlist : stmt
-                    | stmlist stmt
+                    | stmtlist stmt
                     | empty'''
 
     def p_lvalue(self, p):
@@ -78,10 +84,10 @@ class Parser:
                   | ID LSB exp RSB'''
 
     def p_case(self, p):
-        '''case : WHERE const COLON stmlist'''
+        '''case : WHERE const COLON stmtlist'''
 
     def p_cases(self, p):
-        '''cases: case
+        '''cases : case
                 | cases case
                 | empty'''
 
@@ -92,11 +98,11 @@ class Parser:
                 | vardec
                 | WHILE LRB exp RRB stmt
                 | ON LRB exp RRB LCB cases RCB SEMICOLON
-                | FOR LRB exp SEMICOLON exp SEMICOLON expRRB stmt
-                | FOR LRB ID in ID RRB stmt
+                | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
+                | FOR LRB ID IN ID RRB stmt
                 | IF LRB exp RRB stmt elseiflist
                 | IF LRB exp RRB stmt elseiflist ELSE stmt
-                | PRINT LRB id RRB'''
+                | PRINT LRB ID RRB'''
 
     def p_elseiflist(self, p):
         '''elseiflist : ELSEIF LRB exp RRB stmt
@@ -149,3 +155,23 @@ class Parser:
     def p_empty(self, p):
         'empty :'
         pass
+
+    def p_error(self, p):
+        print("Syntax error in input")
+
+    def build(self, **kwargs):
+        self.parser = yacc.yacc(module=self, **kwargs)
+
+    def test(self):
+        while True:
+            try:
+                s = raw_input('calc > ')
+            except EOFError:
+                break
+            if not s: continue
+            result = self.parser.parse(s)
+            print(result)
+
+parser = Parser()
+parser.build()
+parser.test()
