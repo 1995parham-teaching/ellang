@@ -53,7 +53,8 @@ class Parser:
     #     p[0] = p[1]
 
     def p_iddec(self, p):
-        '''iddec : ID'''
+        '''iddec : ID
+                 | lvalue ASSIGN exp'''
     #     '''iddec : ID
     #              | ID LSB exp RSB
     #              | ID ASSIGN exp'''
@@ -98,10 +99,7 @@ class Parser:
         print("p_block")
 
     def p_stmtlist(self, p):
-        # '''stmtlist : stmt
-        #             | stmtlist stmt
-        #             | empty'''
-        '''stmtlist : stmt
+        '''stmtlist : stmtlist stmt
                     | empty'''
         print("p_stmtlist")
 

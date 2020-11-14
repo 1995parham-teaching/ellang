@@ -42,27 +42,28 @@ Rule 2     type -> INTEGER
 Rule 3     type -> FLOAT
 Rule 4     type -> BOOLEAN
 Rule 5     iddec -> ID
-Rule 6     idlist -> iddec
-Rule 7     idlist -> idlist COMMA iddec
-Rule 8     vardec -> idlist COLON type SEMICOLON
-Rule 9     block -> LCB stmtlist RCB
-Rule 10    stmtlist -> stmt
-Rule 11    stmtlist -> empty
-Rule 12    lvalue -> ID
-Rule 13    stmt -> exp SEMICOLON
-Rule 14    stmt -> vardec
-Rule 15    exp -> lvalue ASSIGN exp
-Rule 16    exp -> const
-Rule 17    const -> INTEGERNUMBER
-Rule 18    empty -> <empty>
+Rule 6     iddec -> lvalue ASSIGN exp
+Rule 7     idlist -> iddec
+Rule 8     idlist -> idlist COMMA iddec
+Rule 9     vardec -> idlist COLON type SEMICOLON
+Rule 10    block -> LCB stmtlist RCB
+Rule 11    stmtlist -> stmtlist stmt
+Rule 12    stmtlist -> empty
+Rule 13    lvalue -> ID
+Rule 14    stmt -> exp SEMICOLON
+Rule 15    stmt -> vardec
+Rule 16    exp -> lvalue ASSIGN exp
+Rule 17    exp -> const
+Rule 18    const -> INTEGERNUMBER
+Rule 19    empty -> <empty>
 
 Terminals, with rules where they appear
 
 AND                  : 
-ASSIGN               : 15
+ASSIGN               : 6 16
 BOOLEAN              : 4
-COLON                : 8
-COMMA                : 7
+COLON                : 9
+COMMA                : 8
 DIV                  : 
 ELSE                 : 
 ELSEIF               : 
@@ -75,12 +76,12 @@ FOR                  :
 FUNCTION             : 
 GE                   : 
 GT                   : 
-ID                   : 5 12
+ID                   : 5 13
 IF                   : 
 IN                   : 
 INTEGER              : 2
-INTEGERNUMBER        : 17
-LCB                  : 9
+INTEGERNUMBER        : 18
+LCB                  : 10
 LE                   : 
 LRB                  : 1
 LSB                  : 
@@ -93,11 +94,11 @@ NOT                  :
 ON                   : 
 OR                   : 
 PRINT                : 
-RCB                  : 9
+RCB                  : 10
 RETURN               : 
 RRB                  : 1
 RSB                  : 
-SEMICOLON            : 8 13
+SEMICOLON            : 9 14
 SUB                  : 
 SUM                  : 
 TRUE                 : 
@@ -108,17 +109,17 @@ error                :
 Nonterminals, with rules where they appear
 
 block                : 1
-const                : 16
-empty                : 11
-exp                  : 13 15
-iddec                : 6 7
-idlist               : 7 8
-lvalue               : 15
+const                : 17
+empty                : 12
+exp                  : 6 14 16
+iddec                : 7 8
+idlist               : 8 9
+lvalue               : 6 16
 program              : 0
-stmt                 : 10
-stmtlist             : 9
-type                 : 8
-vardec               : 14
+stmt                 : 11
+stmtlist             : 10 11
+type                 : 9
+vardec               : 15
 
 Parsing method: LALR
 
@@ -154,7 +155,7 @@ state 3
 state 4
 
     (1) program -> MAIN LRB RRB . block
-    (9) block -> . LCB stmtlist RCB
+    (10) block -> . LCB stmtlist RCB
 
     LCB             shift and go to state 6
 
@@ -169,230 +170,319 @@ state 5
 
 state 6
 
-    (9) block -> LCB . stmtlist RCB
-    (10) stmtlist -> . stmt
-    (11) stmtlist -> . empty
-    (13) stmt -> . exp SEMICOLON
-    (14) stmt -> . vardec
-    (18) empty -> .
-    (15) exp -> . lvalue ASSIGN exp
-    (16) exp -> . const
-    (8) vardec -> . idlist COLON type SEMICOLON
-    (12) lvalue -> . ID
-    (17) const -> . INTEGERNUMBER
-    (6) idlist -> . iddec
-    (7) idlist -> . idlist COMMA iddec
-    (5) iddec -> . ID
+    (10) block -> LCB . stmtlist RCB
+    (11) stmtlist -> . stmtlist stmt
+    (12) stmtlist -> . empty
+    (19) empty -> .
 
-    RCB             reduce using rule 18 (empty -> .)
-    ID              shift and go to state 15
-    INTEGERNUMBER   shift and go to state 16
+    RCB             reduce using rule 19 (empty -> .)
+    ID              reduce using rule 19 (empty -> .)
+    INTEGERNUMBER   reduce using rule 19 (empty -> .)
 
     stmtlist                       shift and go to state 7
-    stmt                           shift and go to state 8
-    empty                          shift and go to state 9
-    exp                            shift and go to state 10
-    vardec                         shift and go to state 11
-    lvalue                         shift and go to state 12
-    const                          shift and go to state 13
-    idlist                         shift and go to state 14
-    iddec                          shift and go to state 17
+    empty                          shift and go to state 8
 
 state 7
 
-    (9) block -> LCB stmtlist . RCB
+    (10) block -> LCB stmtlist . RCB
+    (11) stmtlist -> stmtlist . stmt
+    (14) stmt -> . exp SEMICOLON
+    (15) stmt -> . vardec
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (9) vardec -> . idlist COLON type SEMICOLON
+    (13) lvalue -> . ID
+    (18) const -> . INTEGERNUMBER
+    (7) idlist -> . iddec
+    (8) idlist -> . idlist COMMA iddec
+    (5) iddec -> . ID
+    (6) iddec -> . lvalue ASSIGN exp
 
-    RCB             shift and go to state 18
+    RCB             shift and go to state 9
+    ID              shift and go to state 16
+    INTEGERNUMBER   shift and go to state 17
 
+    stmt                           shift and go to state 10
+    exp                            shift and go to state 11
+    vardec                         shift and go to state 12
+    lvalue                         shift and go to state 13
+    const                          shift and go to state 14
+    idlist                         shift and go to state 15
+    iddec                          shift and go to state 18
 
 state 8
 
-    (10) stmtlist -> stmt .
+    (12) stmtlist -> empty .
 
-    RCB             reduce using rule 10 (stmtlist -> stmt .)
+    RCB             reduce using rule 12 (stmtlist -> empty .)
+    ID              reduce using rule 12 (stmtlist -> empty .)
+    INTEGERNUMBER   reduce using rule 12 (stmtlist -> empty .)
 
 
 state 9
 
-    (11) stmtlist -> empty .
+    (10) block -> LCB stmtlist RCB .
 
-    RCB             reduce using rule 11 (stmtlist -> empty .)
+    $end            reduce using rule 10 (block -> LCB stmtlist RCB .)
 
 
 state 10
 
-    (13) stmt -> exp . SEMICOLON
+    (11) stmtlist -> stmtlist stmt .
 
-    SEMICOLON       shift and go to state 19
+    RCB             reduce using rule 11 (stmtlist -> stmtlist stmt .)
+    ID              reduce using rule 11 (stmtlist -> stmtlist stmt .)
+    INTEGERNUMBER   reduce using rule 11 (stmtlist -> stmtlist stmt .)
 
 
 state 11
 
-    (14) stmt -> vardec .
+    (14) stmt -> exp . SEMICOLON
 
-    RCB             reduce using rule 14 (stmt -> vardec .)
+    SEMICOLON       shift and go to state 19
 
 
 state 12
 
-    (15) exp -> lvalue . ASSIGN exp
+    (15) stmt -> vardec .
 
-    ASSIGN          shift and go to state 20
+    RCB             reduce using rule 15 (stmt -> vardec .)
+    ID              reduce using rule 15 (stmt -> vardec .)
+    INTEGERNUMBER   reduce using rule 15 (stmt -> vardec .)
 
 
 state 13
 
-    (16) exp -> const .
+    (16) exp -> lvalue . ASSIGN exp
+    (6) iddec -> lvalue . ASSIGN exp
 
-    SEMICOLON       reduce using rule 16 (exp -> const .)
+    ASSIGN          shift and go to state 20
 
 
 state 14
 
-    (8) vardec -> idlist . COLON type SEMICOLON
-    (7) idlist -> idlist . COMMA iddec
+    (17) exp -> const .
+
+    SEMICOLON       reduce using rule 17 (exp -> const .)
+    COLON           reduce using rule 17 (exp -> const .)
+    COMMA           reduce using rule 17 (exp -> const .)
+
+
+state 15
+
+    (9) vardec -> idlist . COLON type SEMICOLON
+    (8) idlist -> idlist . COMMA iddec
 
     COLON           shift and go to state 21
     COMMA           shift and go to state 22
 
 
-state 15
+state 16
 
-    (12) lvalue -> ID .
+    (13) lvalue -> ID .
     (5) iddec -> ID .
 
-    ASSIGN          reduce using rule 12 (lvalue -> ID .)
+    ASSIGN          reduce using rule 13 (lvalue -> ID .)
     COLON           reduce using rule 5 (iddec -> ID .)
     COMMA           reduce using rule 5 (iddec -> ID .)
 
 
-state 16
-
-    (17) const -> INTEGERNUMBER .
-
-    SEMICOLON       reduce using rule 17 (const -> INTEGERNUMBER .)
-
-
 state 17
 
-    (6) idlist -> iddec .
+    (18) const -> INTEGERNUMBER .
 
-    COLON           reduce using rule 6 (idlist -> iddec .)
-    COMMA           reduce using rule 6 (idlist -> iddec .)
+    SEMICOLON       reduce using rule 18 (const -> INTEGERNUMBER .)
+    COLON           reduce using rule 18 (const -> INTEGERNUMBER .)
+    COMMA           reduce using rule 18 (const -> INTEGERNUMBER .)
 
 
 state 18
 
-    (9) block -> LCB stmtlist RCB .
+    (7) idlist -> iddec .
 
-    $end            reduce using rule 9 (block -> LCB stmtlist RCB .)
+    COLON           reduce using rule 7 (idlist -> iddec .)
+    COMMA           reduce using rule 7 (idlist -> iddec .)
 
 
 state 19
 
-    (13) stmt -> exp SEMICOLON .
+    (14) stmt -> exp SEMICOLON .
 
-    RCB             reduce using rule 13 (stmt -> exp SEMICOLON .)
+    RCB             reduce using rule 14 (stmt -> exp SEMICOLON .)
+    ID              reduce using rule 14 (stmt -> exp SEMICOLON .)
+    INTEGERNUMBER   reduce using rule 14 (stmt -> exp SEMICOLON .)
 
 
 state 20
 
-    (15) exp -> lvalue ASSIGN . exp
-    (15) exp -> . lvalue ASSIGN exp
-    (16) exp -> . const
-    (12) lvalue -> . ID
-    (17) const -> . INTEGERNUMBER
+    (16) exp -> lvalue ASSIGN . exp
+    (6) iddec -> lvalue ASSIGN . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (13) lvalue -> . ID
+    (18) const -> . INTEGERNUMBER
 
-    ID              shift and go to state 24
-    INTEGERNUMBER   shift and go to state 16
+    ID              shift and go to state 25
+    INTEGERNUMBER   shift and go to state 17
 
-    lvalue                         shift and go to state 12
-    exp                            shift and go to state 23
-    const                          shift and go to state 13
+    lvalue                         shift and go to state 23
+    exp                            shift and go to state 24
+    const                          shift and go to state 14
 
 state 21
 
-    (8) vardec -> idlist COLON . type SEMICOLON
+    (9) vardec -> idlist COLON . type SEMICOLON
     (2) type -> . INTEGER
     (3) type -> . FLOAT
     (4) type -> . BOOLEAN
 
-    INTEGER         shift and go to state 26
-    FLOAT           shift and go to state 27
-    BOOLEAN         shift and go to state 28
+    INTEGER         shift and go to state 27
+    FLOAT           shift and go to state 28
+    BOOLEAN         shift and go to state 29
 
-    type                           shift and go to state 25
+    type                           shift and go to state 26
 
 state 22
 
-    (7) idlist -> idlist COMMA . iddec
+    (8) idlist -> idlist COMMA . iddec
     (5) iddec -> . ID
+    (6) iddec -> . lvalue ASSIGN exp
+    (13) lvalue -> . ID
 
-    ID              shift and go to state 30
+    ID              shift and go to state 31
 
-    iddec                          shift and go to state 29
+    iddec                          shift and go to state 30
+    lvalue                         shift and go to state 32
 
 state 23
 
-    (15) exp -> lvalue ASSIGN exp .
+    (16) exp -> lvalue . ASSIGN exp
 
-    SEMICOLON       reduce using rule 15 (exp -> lvalue ASSIGN exp .)
+    ASSIGN          shift and go to state 33
 
 
 state 24
 
-    (12) lvalue -> ID .
+    (16) exp -> lvalue ASSIGN exp .
+    (6) iddec -> lvalue ASSIGN exp .
 
-    ASSIGN          reduce using rule 12 (lvalue -> ID .)
+    SEMICOLON       reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+    COLON           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
+    COMMA           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
 
 
 state 25
 
-    (8) vardec -> idlist COLON type . SEMICOLON
+    (13) lvalue -> ID .
 
-    SEMICOLON       shift and go to state 31
+    ASSIGN          reduce using rule 13 (lvalue -> ID .)
 
 
 state 26
+
+    (9) vardec -> idlist COLON type . SEMICOLON
+
+    SEMICOLON       shift and go to state 34
+
+
+state 27
 
     (2) type -> INTEGER .
 
     SEMICOLON       reduce using rule 2 (type -> INTEGER .)
 
 
-state 27
+state 28
 
     (3) type -> FLOAT .
 
     SEMICOLON       reduce using rule 3 (type -> FLOAT .)
 
 
-state 28
+state 29
 
     (4) type -> BOOLEAN .
 
     SEMICOLON       reduce using rule 4 (type -> BOOLEAN .)
 
 
-state 29
-
-    (7) idlist -> idlist COMMA iddec .
-
-    COLON           reduce using rule 7 (idlist -> idlist COMMA iddec .)
-    COMMA           reduce using rule 7 (idlist -> idlist COMMA iddec .)
-
-
 state 30
 
-    (5) iddec -> ID .
+    (8) idlist -> idlist COMMA iddec .
 
-    COLON           reduce using rule 5 (iddec -> ID .)
-    COMMA           reduce using rule 5 (iddec -> ID .)
+    COLON           reduce using rule 8 (idlist -> idlist COMMA iddec .)
+    COMMA           reduce using rule 8 (idlist -> idlist COMMA iddec .)
 
 
 state 31
 
-    (8) vardec -> idlist COLON type SEMICOLON .
+    (5) iddec -> ID .
+    (13) lvalue -> ID .
 
-    RCB             reduce using rule 8 (vardec -> idlist COLON type SEMICOLON .)
+    COLON           reduce using rule 5 (iddec -> ID .)
+    COMMA           reduce using rule 5 (iddec -> ID .)
+    ASSIGN          reduce using rule 13 (lvalue -> ID .)
+
+
+state 32
+
+    (6) iddec -> lvalue . ASSIGN exp
+
+    ASSIGN          shift and go to state 35
+
+
+state 33
+
+    (16) exp -> lvalue ASSIGN . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (13) lvalue -> . ID
+    (18) const -> . INTEGERNUMBER
+
+    ID              shift and go to state 25
+    INTEGERNUMBER   shift and go to state 17
+
+    lvalue                         shift and go to state 23
+    exp                            shift and go to state 36
+    const                          shift and go to state 14
+
+state 34
+
+    (9) vardec -> idlist COLON type SEMICOLON .
+
+    RCB             reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+    ID              reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+    INTEGERNUMBER   reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+
+
+state 35
+
+    (6) iddec -> lvalue ASSIGN . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (13) lvalue -> . ID
+    (18) const -> . INTEGERNUMBER
+
+    ID              shift and go to state 25
+    INTEGERNUMBER   shift and go to state 17
+
+    lvalue                         shift and go to state 23
+    exp                            shift and go to state 37
+    const                          shift and go to state 14
+
+state 36
+
+    (16) exp -> lvalue ASSIGN exp .
+
+    SEMICOLON       reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+    COLON           reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+    COMMA           reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+
+
+state 37
+
+    (6) iddec -> lvalue ASSIGN exp .
+
+    COLON           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
+    COMMA           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
 

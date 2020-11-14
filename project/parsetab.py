@@ -6,9 +6,9 @@ _tabversion = '3.10'
 
 _lr_method = 'LALR'
 
-_lr_signature = 'AND ASSIGN BOOLEAN COLON COMMA DIV ELSE ELSEIF EQ ERROR FALSE FLOAT FLOATNUMBER FOR FUNCTION GE GT ID IF IN INTEGER INTEGERNUMBER LCB LE LRB LSB LT MAIN MOD MUL NE NOT ON OR PRINT RCB RETURN RRB RSB SEMICOLON SUB SUM TRUE WHERE WHILEprogram : MAIN LRB RRB blocktype : INTEGER\n                | FLOAT\n                | BOOLEANiddec : IDidlist : iddec\n                  | idlist COMMA iddecvardec : idlist COLON type SEMICOLONblock : LCB stmtlist RCBstmtlist : stmt\n                    | emptylvalue : IDstmt : exp SEMICOLON\n                | vardecexp : lvalue ASSIGN exp\n               | constconst : INTEGERNUMBERempty :'
+_lr_signature = 'AND ASSIGN BOOLEAN COLON COMMA DIV ELSE ELSEIF EQ ERROR FALSE FLOAT FLOATNUMBER FOR FUNCTION GE GT ID IF IN INTEGER INTEGERNUMBER LCB LE LRB LSB LT MAIN MOD MUL NE NOT ON OR PRINT RCB RETURN RRB RSB SEMICOLON SUB SUM TRUE WHERE WHILEprogram : MAIN LRB RRB blocktype : INTEGER\n                | FLOAT\n                | BOOLEANiddec : ID\n                 | lvalue ASSIGN expidlist : iddec\n                  | idlist COMMA iddecvardec : idlist COLON type SEMICOLONblock : LCB stmtlist RCBstmtlist : stmtlist stmt\n                    | emptylvalue : IDstmt : exp SEMICOLON\n                | vardecexp : lvalue ASSIGN exp\n               | constconst : INTEGERNUMBERempty :'
     
-_lr_action_items = {'MAIN':([0,],[2,]),'$end':([1,5,18,],[0,-1,-9,]),'LRB':([2,],[3,]),'RRB':([3,],[4,]),'LCB':([4,],[6,]),'RCB':([6,7,8,9,11,19,31,],[-18,18,-10,-11,-14,-13,-8,]),'ID':([6,20,22,],[15,24,30,]),'INTEGERNUMBER':([6,20,],[16,16,]),'SEMICOLON':([10,13,16,23,25,26,27,28,],[19,-16,-17,-15,31,-2,-3,-4,]),'ASSIGN':([12,15,24,],[20,-12,-12,]),'COLON':([14,15,17,29,30,],[21,-5,-6,-7,-5,]),'COMMA':([14,15,17,29,30,],[22,-5,-6,-7,-5,]),'INTEGER':([21,],[26,]),'FLOAT':([21,],[27,]),'BOOLEAN':([21,],[28,]),}
+_lr_action_items = {'MAIN':([0,],[2,]),'$end':([1,5,9,],[0,-1,-10,]),'LRB':([2,],[3,]),'RRB':([3,],[4,]),'LCB':([4,],[6,]),'RCB':([6,7,8,10,12,19,34,],[-19,9,-12,-11,-15,-14,-9,]),'ID':([6,7,8,10,12,19,20,22,33,34,35,],[-19,16,-12,-11,-15,-14,25,31,25,-9,25,]),'INTEGERNUMBER':([6,7,8,10,12,19,20,33,34,35,],[-19,17,-12,-11,-15,-14,17,17,-9,17,]),'SEMICOLON':([11,14,17,24,26,27,28,29,36,],[19,-17,-18,-16,34,-2,-3,-4,-16,]),'ASSIGN':([13,16,23,25,31,32,],[20,-13,33,-13,-13,35,]),'COLON':([14,15,16,17,18,24,30,31,36,37,],[-17,21,-5,-18,-7,-6,-8,-5,-16,-6,]),'COMMA':([14,15,16,17,18,24,30,31,36,37,],[-17,22,-5,-18,-7,-6,-8,-5,-16,-6,]),'INTEGER':([21,],[27,]),'FLOAT':([21,],[28,]),'BOOLEAN':([21,],[29,]),}
 
 _lr_action = {}
 for _k, _v in _lr_action_items.items():
@@ -17,7 +17,7 @@ for _k, _v in _lr_action_items.items():
       _lr_action[_x][_k] = _y
 del _lr_action_items
 
-_lr_goto_items = {'program':([0,],[1,]),'block':([4,],[5,]),'stmtlist':([6,],[7,]),'stmt':([6,],[8,]),'empty':([6,],[9,]),'exp':([6,20,],[10,23,]),'vardec':([6,],[11,]),'lvalue':([6,20,],[12,12,]),'const':([6,20,],[13,13,]),'idlist':([6,],[14,]),'iddec':([6,22,],[17,29,]),'type':([21,],[25,]),}
+_lr_goto_items = {'program':([0,],[1,]),'block':([4,],[5,]),'stmtlist':([6,],[7,]),'empty':([6,],[8,]),'stmt':([7,],[10,]),'exp':([7,20,33,35,],[11,24,36,37,]),'vardec':([7,],[12,]),'lvalue':([7,20,22,33,35,],[13,23,32,23,23,]),'const':([7,20,33,35,],[14,14,14,14,]),'idlist':([7,],[15,]),'iddec':([7,22,],[18,30,]),'type':([21,],[26,]),}
 
 _lr_goto = {}
 for _k, _v in _lr_goto_items.items():
@@ -32,17 +32,18 @@ _lr_productions = [
   ('type -> FLOAT','type',1,'p_type','parser.py',50),
   ('type -> BOOLEAN','type',1,'p_type','parser.py',51),
   ('iddec -> ID','iddec',1,'p_iddec','parser.py',56),
-  ('idlist -> iddec','idlist',1,'p_idlist','parser.py',68),
-  ('idlist -> idlist COMMA iddec','idlist',3,'p_idlist','parser.py',69),
-  ('vardec -> idlist COLON type SEMICOLON','vardec',4,'p_vardec','parser.py',73),
-  ('block -> LCB stmtlist RCB','block',3,'p_block','parser.py',97),
-  ('stmtlist -> stmt','stmtlist',1,'p_stmtlist','parser.py',101),
-  ('stmtlist -> empty','stmtlist',1,'p_stmtlist','parser.py',102),
-  ('lvalue -> ID','lvalue',1,'p_lvalue','parser.py',109),
-  ('stmt -> exp SEMICOLON','stmt',2,'p_stmt','parser.py',125),
-  ('stmt -> vardec','stmt',1,'p_stmt','parser.py',126),
-  ('exp -> lvalue ASSIGN exp','exp',3,'p_exp','parser.py',152),
-  ('exp -> const','exp',1,'p_exp','parser.py',153),
-  ('const -> INTEGERNUMBER','const',1,'p_const','parser.py',178),
-  ('empty -> <empty>','empty',0,'p_empty','parser.py',203),
+  ('iddec -> lvalue ASSIGN exp','iddec',3,'p_iddec','parser.py',57),
+  ('idlist -> iddec','idlist',1,'p_idlist','parser.py',69),
+  ('idlist -> idlist COMMA iddec','idlist',3,'p_idlist','parser.py',70),
+  ('vardec -> idlist COLON type SEMICOLON','vardec',4,'p_vardec','parser.py',74),
+  ('block -> LCB stmtlist RCB','block',3,'p_block','parser.py',98),
+  ('stmtlist -> stmtlist stmt','stmtlist',2,'p_stmtlist','parser.py',102),
+  ('stmtlist -> empty','stmtlist',1,'p_stmtlist','parser.py',103),
+  ('lvalue -> ID','lvalue',1,'p_lvalue','parser.py',107),
+  ('stmt -> exp SEMICOLON','stmt',2,'p_stmt','parser.py',123),
+  ('stmt -> vardec','stmt',1,'p_stmt','parser.py',124),
+  ('exp -> lvalue ASSIGN exp','exp',3,'p_exp','parser.py',150),
+  ('exp -> const','exp',1,'p_exp','parser.py',151),
+  ('const -> INTEGERNUMBER','const',1,'p_const','parser.py',176),
+  ('empty -> <empty>','empty',0,'p_empty','parser.py',201),
 ]
