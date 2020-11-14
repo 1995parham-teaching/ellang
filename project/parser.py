@@ -44,34 +44,35 @@ class Parser:
     #     '''dec : vardec
     #            | funcdec'''
     #     print("p_dec")
-    #
-    # def p_type(self, p):
-    #     '''type : INTEGER
-    #             | FLOAT
-    #             | BOOLEAN'''
-    #     print("p_type")
+
+    def p_type(self, p):
+        '''type : INTEGER
+                | FLOAT
+                | BOOLEAN'''
+        print("p_type")
     #     p[0] = p[1]
-    #
-    # def p_iddec(self, p):
+
+    def p_iddec(self, p):
+        '''iddec : ID'''
     #     '''iddec : ID
     #              | ID LSB exp RSB
     #              | ID ASSIGN exp'''
-    #     print("p_iddec")
+        print("p_iddec")
     #     if len(p) == 2:
     #         p[0] = p[1]
     #     elif len(p) == 4:
     #         p[1] = p[3]
-    #
-    #
-    # def p_idlist(self, p):
-    #     '''idlist : iddec
-    #               | idlist COMMA iddec'''
-    #     print("p_idlist")
-    #
-    # def p_vardec(self, p):
-    #     '''vardec : idlist COLON type SEMICOLON'''
-    #     print("p_vardec")
-    #
+
+
+    def p_idlist(self, p):
+        '''idlist : iddec
+                  | idlist COMMA iddec'''
+        print("p_idlist")
+
+    def p_vardec(self, p):
+        '''vardec : idlist COLON type SEMICOLON'''
+        print("p_vardec")
+
     # def p_funcdec(self, p):
     #     '''funcdec : FUNCTION LRB paramdecs RRB COLON type block
     #                | FUNCTION ID LRB paramdecs RRB block'''
@@ -121,7 +122,8 @@ class Parser:
     #     print("p_cases")
     #
     def p_stmt(self, p):
-        '''stmt : exp SEMICOLON'''
+        '''stmt : exp SEMICOLON
+                | vardec'''
     #     '''stmt : RETURN exp SEMICOLON
     #             | exp SEMICOLON
     #             | block
