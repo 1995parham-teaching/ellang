@@ -12,6 +12,7 @@ class Parser:
 
     # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
+        ('left', 'GT', 'LT', 'NE', 'EQ', 'LE', 'GE'),
         ('left', 'ASSIGN'),
         ('left', 'OR'),
         ('left', 'AND'),
@@ -112,10 +113,16 @@ class Parser:
                     | empty'''
         print("p_stmtlist")
 
+    # This causes a shift reduce warning
+    # lvalue -> ID LSB exp RSB
+    # or
+    # lvalue -> ID
+    # then
+    # iddec - > lvalue LSB exp RSB
+    # the shifting is the best and correct way so I just don't do anything and let the warning stay
     def p_lvalue(self, p):
-        '''lvalue : ID'''
-    #     '''lvalue : ID
-    #               | ID LSB exp RSB'''
+        '''lvalue : ID
+                  | ID LSB exp RSB'''
         print("p_lvalue")
 
     # def p_case(self, p):
@@ -130,14 +137,14 @@ class Parser:
     #
     def p_stmt(self, p):
         '''stmt : exp SEMICOLON
-                | vardec'''
+                | vardec
+                | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt'''
     #     '''stmt : RETURN exp SEMICOLON
     #             | exp SEMICOLON
     #             | block
     #             | vardec
     #             | WHILE LRB exp RRB stmt
     #             | ON LRB exp RRB LCB cases RCB SEMICOLON
-    #             | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
     #             | FOR LRB ID IN ID RRB stmt
     #             | IF LRB exp RRB stmt elseiflist
     #             | IF LRB exp RRB stmt elseiflist ELSE stmt
@@ -149,12 +156,19 @@ class Parser:
     #                   | elseiflist ELSEIF LRB exp RRB stmt
     #                   | empty'''
     #     print("p_elseiflist")
-    #
-    # def p_relopexp(self, p):
+
+    def p_relopexp(self, p):
+        '''relopexp : exp GT exp
+                    | exp LT exp
+                    | exp NE exp
+                    | exp EQ exp
+                    | exp LE exp
+                    | exp GE exp'''
+
     #     '''relopexp : exp relop exp
     #                 | relopexp relop exp'''
-    #     print("p_relopexp")
-    #
+        print("p_relopexp")
+
     def p_exp(self, p):
         '''exp : lvalue ASSIGN exp
                | const
@@ -165,10 +179,12 @@ class Parser:
                | exp MUL exp
                | exp DIV exp
                | exp MOD exp
-               | lvalue'''
-    #            | relopexp
+               | lvalue
+               | relopexp
+               | LRB exp RRB'''
+    #
     #            | ID LRB explist RRB
-    #            | LRB exp RRB
+    #
     #            | ID LRB RRB
     #            | SUB exp
     #            | NOT exp'''
@@ -183,16 +199,7 @@ class Parser:
     #     print(p[1])
     #     # p[0] = p[1]
     #
-    # def p_relop(self, p):
-    #     '''relop : GT
-    #              | LT
-    #              | NE
-    #              | EQ
-    #              | LE
-    #              | GE'''
-    #     print("p_relop")
-    #     # p[0] = p[1]
-    #
+
     # def p_explist(self, p):
     #     '''explist : exp
     #                | explist COMMA exp'''
