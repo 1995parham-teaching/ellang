@@ -10,6 +10,14 @@ m.build()
 class Parser:
     tokens = m.tokens
 
+    precedence = (
+        ('left', 'ASSIGN'),
+        ('left', 'OR'),
+        ('left', 'AND'),
+        ('left', 'SUM', 'SUB'),
+        ('left', 'MUL', 'DIV', 'MOD'),
+    )
+
     # def __init__(self, tokenss):
     #     tokens = tokenss
 
@@ -32,7 +40,9 @@ class Parser:
     #               | expression MINUS expression
     #               | expression TIMES expression
     #               | expression DIVIDE expression
-    #               # | NUMBER'''
+    #               # | NUMBER''
+
+
     # def p_declist(self, p):
     #     '''declist : dec
     #                | declist dec
@@ -148,11 +158,16 @@ class Parser:
     #
     def p_exp(self, p):
         '''exp : lvalue ASSIGN exp
-               | const'''
-    #     '''exp : lvalue ASSIGN exp
+               | const
+               | exp AND exp
+               | exp OR exp
+               | exp SUM exp
+               | exp SUB exp
+               | exp MUL exp
+               | exp DIV exp
+               | exp MOD exp'''
     #            | exp operator exp
     #            | relopexp
-    #            | const
     #            | lvalue
     #            | ID LRB explist RRB
     #            | LRB exp RRB
@@ -161,23 +176,13 @@ class Parser:
     #            | NOT exp'''
         print("p_exp")
 
-    # def p_operator(self, p):
-    #     '''operator : AND
-    #                 | OR
-    #                 | SUM
-    #                 | SUB
-    #                 | MUL
-    #                 | DIV
-    #                 | MOD'''
-    #     print("p_operator")
-    #     # p[0] = p[1]
-    #
+    # https://en.cppreference.com/w/c/language/operator_precedence
+
     def p_const(self, p):
-        '''const : INTEGERNUMBER'''
-    #     '''const : INTEGERNUMBER
-    #              | FLOATNUMBER
-    #              | TRUE
-    #              | FALSE'''
+        '''const : INTEGERNUMBER
+                 | FLOATNUMBER
+                 | TRUE
+                 | FALSE'''
         print("p_const")
     #     print(p[1])
     #     # p[0] = p[1]

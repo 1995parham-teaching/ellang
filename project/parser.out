@@ -2,14 +2,10 @@ Created by PLY version 3.11 (http://www.dabeaz.com/ply)
 
 Unused terminals:
 
-    AND
-    DIV
     ELSE
     ELSEIF
     EQ
     ERROR
-    FALSE
-    FLOATNUMBER
     FOR
     FUNCTION
     GE
@@ -19,18 +15,12 @@ Unused terminals:
     LE
     LSB
     LT
-    MOD
-    MUL
     NE
     NOT
     ON
-    OR
     PRINT
     RETURN
     RSB
-    SUB
-    SUM
-    TRUE
     WHERE
     WHILE
 
@@ -54,24 +44,34 @@ Rule 14    stmt -> exp SEMICOLON
 Rule 15    stmt -> vardec
 Rule 16    exp -> lvalue ASSIGN exp
 Rule 17    exp -> const
-Rule 18    const -> INTEGERNUMBER
-Rule 19    empty -> <empty>
+Rule 18    exp -> exp AND exp
+Rule 19    exp -> exp OR exp
+Rule 20    exp -> exp SUM exp
+Rule 21    exp -> exp SUB exp
+Rule 22    exp -> exp MUL exp
+Rule 23    exp -> exp DIV exp
+Rule 24    exp -> exp MOD exp
+Rule 25    const -> INTEGERNUMBER
+Rule 26    const -> FLOATNUMBER
+Rule 27    const -> TRUE
+Rule 28    const -> FALSE
+Rule 29    empty -> <empty>
 
 Terminals, with rules where they appear
 
-AND                  : 
+AND                  : 18
 ASSIGN               : 6 16
 BOOLEAN              : 4
 COLON                : 9
 COMMA                : 8
-DIV                  : 
+DIV                  : 23
 ELSE                 : 
 ELSEIF               : 
 EQ                   : 
 ERROR                : 
-FALSE                : 
+FALSE                : 28
 FLOAT                : 3
-FLOATNUMBER          : 
+FLOATNUMBER          : 26
 FOR                  : 
 FUNCTION             : 
 GE                   : 
@@ -80,28 +80,28 @@ ID                   : 5 13
 IF                   : 
 IN                   : 
 INTEGER              : 2
-INTEGERNUMBER        : 18
+INTEGERNUMBER        : 25
 LCB                  : 10
 LE                   : 
 LRB                  : 1
 LSB                  : 
 LT                   : 
 MAIN                 : 1
-MOD                  : 
-MUL                  : 
+MOD                  : 24
+MUL                  : 22
 NE                   : 
 NOT                  : 
 ON                   : 
-OR                   : 
+OR                   : 19
 PRINT                : 
 RCB                  : 10
 RETURN               : 
 RRB                  : 1
 RSB                  : 
 SEMICOLON            : 9 14
-SUB                  : 
-SUM                  : 
-TRUE                 : 
+SUB                  : 21
+SUM                  : 20
+TRUE                 : 27
 WHERE                : 
 WHILE                : 
 error                : 
@@ -111,7 +111,7 @@ Nonterminals, with rules where they appear
 block                : 1
 const                : 17
 empty                : 12
-exp                  : 6 14 16
+exp                  : 6 14 16 18 18 19 19 20 20 21 21 22 22 23 23 24 24
 iddec                : 7 8
 idlist               : 8 9
 lvalue               : 6 16
@@ -173,11 +173,14 @@ state 6
     (10) block -> LCB . stmtlist RCB
     (11) stmtlist -> . stmtlist stmt
     (12) stmtlist -> . empty
-    (19) empty -> .
+    (29) empty -> .
 
-    RCB             reduce using rule 19 (empty -> .)
-    ID              reduce using rule 19 (empty -> .)
-    INTEGERNUMBER   reduce using rule 19 (empty -> .)
+    RCB             reduce using rule 29 (empty -> .)
+    ID              reduce using rule 29 (empty -> .)
+    INTEGERNUMBER   reduce using rule 29 (empty -> .)
+    FLOATNUMBER     reduce using rule 29 (empty -> .)
+    TRUE            reduce using rule 29 (empty -> .)
+    FALSE           reduce using rule 29 (empty -> .)
 
     stmtlist                       shift and go to state 7
     empty                          shift and go to state 8
@@ -190,9 +193,19 @@ state 7
     (15) stmt -> . vardec
     (16) exp -> . lvalue ASSIGN exp
     (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
     (9) vardec -> . idlist COLON type SEMICOLON
     (13) lvalue -> . ID
-    (18) const -> . INTEGERNUMBER
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
     (7) idlist -> . iddec
     (8) idlist -> . idlist COMMA iddec
     (5) iddec -> . ID
@@ -201,6 +214,9 @@ state 7
     RCB             shift and go to state 9
     ID              shift and go to state 16
     INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
 
     stmt                           shift and go to state 10
     exp                            shift and go to state 11
@@ -208,7 +224,7 @@ state 7
     lvalue                         shift and go to state 13
     const                          shift and go to state 14
     idlist                         shift and go to state 15
-    iddec                          shift and go to state 18
+    iddec                          shift and go to state 21
 
 state 8
 
@@ -217,6 +233,9 @@ state 8
     RCB             reduce using rule 12 (stmtlist -> empty .)
     ID              reduce using rule 12 (stmtlist -> empty .)
     INTEGERNUMBER   reduce using rule 12 (stmtlist -> empty .)
+    FLOATNUMBER     reduce using rule 12 (stmtlist -> empty .)
+    TRUE            reduce using rule 12 (stmtlist -> empty .)
+    FALSE           reduce using rule 12 (stmtlist -> empty .)
 
 
 state 9
@@ -233,13 +252,30 @@ state 10
     RCB             reduce using rule 11 (stmtlist -> stmtlist stmt .)
     ID              reduce using rule 11 (stmtlist -> stmtlist stmt .)
     INTEGERNUMBER   reduce using rule 11 (stmtlist -> stmtlist stmt .)
+    FLOATNUMBER     reduce using rule 11 (stmtlist -> stmtlist stmt .)
+    TRUE            reduce using rule 11 (stmtlist -> stmtlist stmt .)
+    FALSE           reduce using rule 11 (stmtlist -> stmtlist stmt .)
 
 
 state 11
 
     (14) stmt -> exp . SEMICOLON
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
 
-    SEMICOLON       shift and go to state 19
+    SEMICOLON       shift and go to state 22
+    AND             shift and go to state 23
+    OR              shift and go to state 24
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
 
 
 state 12
@@ -249,6 +285,9 @@ state 12
     RCB             reduce using rule 15 (stmt -> vardec .)
     ID              reduce using rule 15 (stmt -> vardec .)
     INTEGERNUMBER   reduce using rule 15 (stmt -> vardec .)
+    FLOATNUMBER     reduce using rule 15 (stmt -> vardec .)
+    TRUE            reduce using rule 15 (stmt -> vardec .)
+    FALSE           reduce using rule 15 (stmt -> vardec .)
 
 
 state 13
@@ -256,7 +295,7 @@ state 13
     (16) exp -> lvalue . ASSIGN exp
     (6) iddec -> lvalue . ASSIGN exp
 
-    ASSIGN          shift and go to state 20
+    ASSIGN          shift and go to state 30
 
 
 state 14
@@ -264,6 +303,13 @@ state 14
     (17) exp -> const .
 
     SEMICOLON       reduce using rule 17 (exp -> const .)
+    AND             reduce using rule 17 (exp -> const .)
+    OR              reduce using rule 17 (exp -> const .)
+    SUM             reduce using rule 17 (exp -> const .)
+    SUB             reduce using rule 17 (exp -> const .)
+    MUL             reduce using rule 17 (exp -> const .)
+    DIV             reduce using rule 17 (exp -> const .)
+    MOD             reduce using rule 17 (exp -> const .)
     COLON           reduce using rule 17 (exp -> const .)
     COMMA           reduce using rule 17 (exp -> const .)
 
@@ -273,8 +319,8 @@ state 15
     (9) vardec -> idlist . COLON type SEMICOLON
     (8) idlist -> idlist . COMMA iddec
 
-    COLON           shift and go to state 21
-    COMMA           shift and go to state 22
+    COLON           shift and go to state 31
+    COMMA           shift and go to state 32
 
 
 state 16
@@ -289,14 +335,69 @@ state 16
 
 state 17
 
-    (18) const -> INTEGERNUMBER .
+    (25) const -> INTEGERNUMBER .
 
-    SEMICOLON       reduce using rule 18 (const -> INTEGERNUMBER .)
-    COLON           reduce using rule 18 (const -> INTEGERNUMBER .)
-    COMMA           reduce using rule 18 (const -> INTEGERNUMBER .)
+    SEMICOLON       reduce using rule 25 (const -> INTEGERNUMBER .)
+    AND             reduce using rule 25 (const -> INTEGERNUMBER .)
+    OR              reduce using rule 25 (const -> INTEGERNUMBER .)
+    SUM             reduce using rule 25 (const -> INTEGERNUMBER .)
+    SUB             reduce using rule 25 (const -> INTEGERNUMBER .)
+    MUL             reduce using rule 25 (const -> INTEGERNUMBER .)
+    DIV             reduce using rule 25 (const -> INTEGERNUMBER .)
+    MOD             reduce using rule 25 (const -> INTEGERNUMBER .)
+    COLON           reduce using rule 25 (const -> INTEGERNUMBER .)
+    COMMA           reduce using rule 25 (const -> INTEGERNUMBER .)
 
 
 state 18
+
+    (26) const -> FLOATNUMBER .
+
+    SEMICOLON       reduce using rule 26 (const -> FLOATNUMBER .)
+    AND             reduce using rule 26 (const -> FLOATNUMBER .)
+    OR              reduce using rule 26 (const -> FLOATNUMBER .)
+    SUM             reduce using rule 26 (const -> FLOATNUMBER .)
+    SUB             reduce using rule 26 (const -> FLOATNUMBER .)
+    MUL             reduce using rule 26 (const -> FLOATNUMBER .)
+    DIV             reduce using rule 26 (const -> FLOATNUMBER .)
+    MOD             reduce using rule 26 (const -> FLOATNUMBER .)
+    COLON           reduce using rule 26 (const -> FLOATNUMBER .)
+    COMMA           reduce using rule 26 (const -> FLOATNUMBER .)
+
+
+state 19
+
+    (27) const -> TRUE .
+
+    SEMICOLON       reduce using rule 27 (const -> TRUE .)
+    AND             reduce using rule 27 (const -> TRUE .)
+    OR              reduce using rule 27 (const -> TRUE .)
+    SUM             reduce using rule 27 (const -> TRUE .)
+    SUB             reduce using rule 27 (const -> TRUE .)
+    MUL             reduce using rule 27 (const -> TRUE .)
+    DIV             reduce using rule 27 (const -> TRUE .)
+    MOD             reduce using rule 27 (const -> TRUE .)
+    COLON           reduce using rule 27 (const -> TRUE .)
+    COMMA           reduce using rule 27 (const -> TRUE .)
+
+
+state 20
+
+    (28) const -> FALSE .
+
+    SEMICOLON       reduce using rule 28 (const -> FALSE .)
+    AND             reduce using rule 28 (const -> FALSE .)
+    OR              reduce using rule 28 (const -> FALSE .)
+    SUM             reduce using rule 28 (const -> FALSE .)
+    SUB             reduce using rule 28 (const -> FALSE .)
+    MUL             reduce using rule 28 (const -> FALSE .)
+    DIV             reduce using rule 28 (const -> FALSE .)
+    MOD             reduce using rule 28 (const -> FALSE .)
+    COLON           reduce using rule 28 (const -> FALSE .)
+    COMMA           reduce using rule 28 (const -> FALSE .)
+
+
+state 21
 
     (7) idlist -> iddec .
 
@@ -304,109 +405,560 @@ state 18
     COMMA           reduce using rule 7 (idlist -> iddec .)
 
 
-state 19
+state 22
 
     (14) stmt -> exp SEMICOLON .
 
     RCB             reduce using rule 14 (stmt -> exp SEMICOLON .)
     ID              reduce using rule 14 (stmt -> exp SEMICOLON .)
     INTEGERNUMBER   reduce using rule 14 (stmt -> exp SEMICOLON .)
+    FLOATNUMBER     reduce using rule 14 (stmt -> exp SEMICOLON .)
+    TRUE            reduce using rule 14 (stmt -> exp SEMICOLON .)
+    FALSE           reduce using rule 14 (stmt -> exp SEMICOLON .)
 
 
-state 20
+state 23
+
+    (18) exp -> exp AND . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 33
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 24
+
+    (19) exp -> exp OR . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 36
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 25
+
+    (20) exp -> exp SUM . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 37
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 26
+
+    (21) exp -> exp SUB . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 38
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 27
+
+    (22) exp -> exp MUL . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 39
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 28
+
+    (23) exp -> exp DIV . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 40
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 29
+
+    (24) exp -> exp MOD . exp
+    (16) exp -> . lvalue ASSIGN exp
+    (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
+    (13) lvalue -> . ID
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
+
+    ID              shift and go to state 35
+    INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
+
+    exp                            shift and go to state 41
+    lvalue                         shift and go to state 34
+    const                          shift and go to state 14
+
+state 30
 
     (16) exp -> lvalue ASSIGN . exp
     (6) iddec -> lvalue ASSIGN . exp
     (16) exp -> . lvalue ASSIGN exp
     (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
     (13) lvalue -> . ID
-    (18) const -> . INTEGERNUMBER
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
 
-    ID              shift and go to state 25
+    ID              shift and go to state 35
     INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
 
-    lvalue                         shift and go to state 23
-    exp                            shift and go to state 24
+    lvalue                         shift and go to state 34
+    exp                            shift and go to state 42
     const                          shift and go to state 14
 
-state 21
+state 31
 
     (9) vardec -> idlist COLON . type SEMICOLON
     (2) type -> . INTEGER
     (3) type -> . FLOAT
     (4) type -> . BOOLEAN
 
-    INTEGER         shift and go to state 27
-    FLOAT           shift and go to state 28
-    BOOLEAN         shift and go to state 29
+    INTEGER         shift and go to state 44
+    FLOAT           shift and go to state 45
+    BOOLEAN         shift and go to state 46
 
-    type                           shift and go to state 26
+    type                           shift and go to state 43
 
-state 22
+state 32
 
     (8) idlist -> idlist COMMA . iddec
     (5) iddec -> . ID
     (6) iddec -> . lvalue ASSIGN exp
     (13) lvalue -> . ID
 
-    ID              shift and go to state 31
+    ID              shift and go to state 48
 
-    iddec                          shift and go to state 30
-    lvalue                         shift and go to state 32
+    iddec                          shift and go to state 47
+    lvalue                         shift and go to state 49
 
-state 23
+state 33
+
+    (18) exp -> exp AND exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 18 (exp -> exp AND exp .)
+    AND             reduce using rule 18 (exp -> exp AND exp .)
+    OR              reduce using rule 18 (exp -> exp AND exp .)
+    COLON           reduce using rule 18 (exp -> exp AND exp .)
+    COMMA           reduce using rule 18 (exp -> exp AND exp .)
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! SUM             [ reduce using rule 18 (exp -> exp AND exp .) ]
+  ! SUB             [ reduce using rule 18 (exp -> exp AND exp .) ]
+  ! MUL             [ reduce using rule 18 (exp -> exp AND exp .) ]
+  ! DIV             [ reduce using rule 18 (exp -> exp AND exp .) ]
+  ! MOD             [ reduce using rule 18 (exp -> exp AND exp .) ]
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+
+
+state 34
 
     (16) exp -> lvalue . ASSIGN exp
 
-    ASSIGN          shift and go to state 33
+    ASSIGN          shift and go to state 50
 
 
-state 24
-
-    (16) exp -> lvalue ASSIGN exp .
-    (6) iddec -> lvalue ASSIGN exp .
-
-    SEMICOLON       reduce using rule 16 (exp -> lvalue ASSIGN exp .)
-    COLON           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
-    COMMA           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
-
-
-state 25
+state 35
 
     (13) lvalue -> ID .
 
     ASSIGN          reduce using rule 13 (lvalue -> ID .)
 
 
-state 26
+state 36
+
+    (19) exp -> exp OR exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 19 (exp -> exp OR exp .)
+    OR              reduce using rule 19 (exp -> exp OR exp .)
+    COLON           reduce using rule 19 (exp -> exp OR exp .)
+    COMMA           reduce using rule 19 (exp -> exp OR exp .)
+    AND             shift and go to state 23
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! AND             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! SUM             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! SUB             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! MUL             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! DIV             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! MOD             [ reduce using rule 19 (exp -> exp OR exp .) ]
+  ! OR              [ shift and go to state 24 ]
+
+
+state 37
+
+    (20) exp -> exp SUM exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 20 (exp -> exp SUM exp .)
+    AND             reduce using rule 20 (exp -> exp SUM exp .)
+    OR              reduce using rule 20 (exp -> exp SUM exp .)
+    SUM             reduce using rule 20 (exp -> exp SUM exp .)
+    SUB             reduce using rule 20 (exp -> exp SUM exp .)
+    COLON           reduce using rule 20 (exp -> exp SUM exp .)
+    COMMA           reduce using rule 20 (exp -> exp SUM exp .)
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! MUL             [ reduce using rule 20 (exp -> exp SUM exp .) ]
+  ! DIV             [ reduce using rule 20 (exp -> exp SUM exp .) ]
+  ! MOD             [ reduce using rule 20 (exp -> exp SUM exp .) ]
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+  ! SUM             [ shift and go to state 25 ]
+  ! SUB             [ shift and go to state 26 ]
+
+
+state 38
+
+    (21) exp -> exp SUB exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 21 (exp -> exp SUB exp .)
+    AND             reduce using rule 21 (exp -> exp SUB exp .)
+    OR              reduce using rule 21 (exp -> exp SUB exp .)
+    SUM             reduce using rule 21 (exp -> exp SUB exp .)
+    SUB             reduce using rule 21 (exp -> exp SUB exp .)
+    COLON           reduce using rule 21 (exp -> exp SUB exp .)
+    COMMA           reduce using rule 21 (exp -> exp SUB exp .)
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! MUL             [ reduce using rule 21 (exp -> exp SUB exp .) ]
+  ! DIV             [ reduce using rule 21 (exp -> exp SUB exp .) ]
+  ! MOD             [ reduce using rule 21 (exp -> exp SUB exp .) ]
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+  ! SUM             [ shift and go to state 25 ]
+  ! SUB             [ shift and go to state 26 ]
+
+
+state 39
+
+    (22) exp -> exp MUL exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 22 (exp -> exp MUL exp .)
+    AND             reduce using rule 22 (exp -> exp MUL exp .)
+    OR              reduce using rule 22 (exp -> exp MUL exp .)
+    SUM             reduce using rule 22 (exp -> exp MUL exp .)
+    SUB             reduce using rule 22 (exp -> exp MUL exp .)
+    MUL             reduce using rule 22 (exp -> exp MUL exp .)
+    DIV             reduce using rule 22 (exp -> exp MUL exp .)
+    MOD             reduce using rule 22 (exp -> exp MUL exp .)
+    COLON           reduce using rule 22 (exp -> exp MUL exp .)
+    COMMA           reduce using rule 22 (exp -> exp MUL exp .)
+
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+  ! SUM             [ shift and go to state 25 ]
+  ! SUB             [ shift and go to state 26 ]
+  ! MUL             [ shift and go to state 27 ]
+  ! DIV             [ shift and go to state 28 ]
+  ! MOD             [ shift and go to state 29 ]
+
+
+state 40
+
+    (23) exp -> exp DIV exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 23 (exp -> exp DIV exp .)
+    AND             reduce using rule 23 (exp -> exp DIV exp .)
+    OR              reduce using rule 23 (exp -> exp DIV exp .)
+    SUM             reduce using rule 23 (exp -> exp DIV exp .)
+    SUB             reduce using rule 23 (exp -> exp DIV exp .)
+    MUL             reduce using rule 23 (exp -> exp DIV exp .)
+    DIV             reduce using rule 23 (exp -> exp DIV exp .)
+    MOD             reduce using rule 23 (exp -> exp DIV exp .)
+    COLON           reduce using rule 23 (exp -> exp DIV exp .)
+    COMMA           reduce using rule 23 (exp -> exp DIV exp .)
+
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+  ! SUM             [ shift and go to state 25 ]
+  ! SUB             [ shift and go to state 26 ]
+  ! MUL             [ shift and go to state 27 ]
+  ! DIV             [ shift and go to state 28 ]
+  ! MOD             [ shift and go to state 29 ]
+
+
+state 41
+
+    (24) exp -> exp MOD exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 24 (exp -> exp MOD exp .)
+    AND             reduce using rule 24 (exp -> exp MOD exp .)
+    OR              reduce using rule 24 (exp -> exp MOD exp .)
+    SUM             reduce using rule 24 (exp -> exp MOD exp .)
+    SUB             reduce using rule 24 (exp -> exp MOD exp .)
+    MUL             reduce using rule 24 (exp -> exp MOD exp .)
+    DIV             reduce using rule 24 (exp -> exp MOD exp .)
+    MOD             reduce using rule 24 (exp -> exp MOD exp .)
+    COLON           reduce using rule 24 (exp -> exp MOD exp .)
+    COMMA           reduce using rule 24 (exp -> exp MOD exp .)
+
+  ! AND             [ shift and go to state 23 ]
+  ! OR              [ shift and go to state 24 ]
+  ! SUM             [ shift and go to state 25 ]
+  ! SUB             [ shift and go to state 26 ]
+  ! MUL             [ shift and go to state 27 ]
+  ! DIV             [ shift and go to state 28 ]
+  ! MOD             [ shift and go to state 29 ]
+
+
+state 42
+
+    (16) exp -> lvalue ASSIGN exp .
+    (6) iddec -> lvalue ASSIGN exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
+
+    SEMICOLON       reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+    COLON           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
+    COMMA           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
+    AND             shift and go to state 23
+    OR              shift and go to state 24
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! AND             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! OR              [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! SUM             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! SUB             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! MUL             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! DIV             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! MOD             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+
+
+state 43
 
     (9) vardec -> idlist COLON type . SEMICOLON
 
-    SEMICOLON       shift and go to state 34
+    SEMICOLON       shift and go to state 51
 
 
-state 27
+state 44
 
     (2) type -> INTEGER .
 
     SEMICOLON       reduce using rule 2 (type -> INTEGER .)
 
 
-state 28
+state 45
 
     (3) type -> FLOAT .
 
     SEMICOLON       reduce using rule 3 (type -> FLOAT .)
 
 
-state 29
+state 46
 
     (4) type -> BOOLEAN .
 
     SEMICOLON       reduce using rule 4 (type -> BOOLEAN .)
 
 
-state 30
+state 47
 
     (8) idlist -> idlist COMMA iddec .
 
@@ -414,7 +966,7 @@ state 30
     COMMA           reduce using rule 8 (idlist -> idlist COMMA iddec .)
 
 
-state 31
+state 48
 
     (5) iddec -> ID .
     (13) lvalue -> ID .
@@ -424,65 +976,130 @@ state 31
     ASSIGN          reduce using rule 13 (lvalue -> ID .)
 
 
-state 32
+state 49
 
     (6) iddec -> lvalue . ASSIGN exp
 
-    ASSIGN          shift and go to state 35
+    ASSIGN          shift and go to state 52
 
 
-state 33
+state 50
 
     (16) exp -> lvalue ASSIGN . exp
     (16) exp -> . lvalue ASSIGN exp
     (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
     (13) lvalue -> . ID
-    (18) const -> . INTEGERNUMBER
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
 
-    ID              shift and go to state 25
+    ID              shift and go to state 35
     INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
 
-    lvalue                         shift and go to state 23
-    exp                            shift and go to state 36
+    lvalue                         shift and go to state 34
+    exp                            shift and go to state 53
     const                          shift and go to state 14
 
-state 34
+state 51
 
     (9) vardec -> idlist COLON type SEMICOLON .
 
     RCB             reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
     ID              reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
     INTEGERNUMBER   reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+    FLOATNUMBER     reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+    TRUE            reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
+    FALSE           reduce using rule 9 (vardec -> idlist COLON type SEMICOLON .)
 
 
-state 35
+state 52
 
     (6) iddec -> lvalue ASSIGN . exp
     (16) exp -> . lvalue ASSIGN exp
     (17) exp -> . const
+    (18) exp -> . exp AND exp
+    (19) exp -> . exp OR exp
+    (20) exp -> . exp SUM exp
+    (21) exp -> . exp SUB exp
+    (22) exp -> . exp MUL exp
+    (23) exp -> . exp DIV exp
+    (24) exp -> . exp MOD exp
     (13) lvalue -> . ID
-    (18) const -> . INTEGERNUMBER
+    (25) const -> . INTEGERNUMBER
+    (26) const -> . FLOATNUMBER
+    (27) const -> . TRUE
+    (28) const -> . FALSE
 
-    ID              shift and go to state 25
+    ID              shift and go to state 35
     INTEGERNUMBER   shift and go to state 17
+    FLOATNUMBER     shift and go to state 18
+    TRUE            shift and go to state 19
+    FALSE           shift and go to state 20
 
-    lvalue                         shift and go to state 23
-    exp                            shift and go to state 37
+    lvalue                         shift and go to state 34
+    exp                            shift and go to state 54
     const                          shift and go to state 14
 
-state 36
+state 53
 
     (16) exp -> lvalue ASSIGN exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
 
     SEMICOLON       reduce using rule 16 (exp -> lvalue ASSIGN exp .)
     COLON           reduce using rule 16 (exp -> lvalue ASSIGN exp .)
     COMMA           reduce using rule 16 (exp -> lvalue ASSIGN exp .)
+    AND             shift and go to state 23
+    OR              shift and go to state 24
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
+
+  ! AND             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! OR              [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! SUM             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! SUB             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! MUL             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! DIV             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
+  ! MOD             [ reduce using rule 16 (exp -> lvalue ASSIGN exp .) ]
 
 
-state 37
+state 54
 
     (6) iddec -> lvalue ASSIGN exp .
+    (18) exp -> exp . AND exp
+    (19) exp -> exp . OR exp
+    (20) exp -> exp . SUM exp
+    (21) exp -> exp . SUB exp
+    (22) exp -> exp . MUL exp
+    (23) exp -> exp . DIV exp
+    (24) exp -> exp . MOD exp
 
     COLON           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
     COMMA           reduce using rule 6 (iddec -> lvalue ASSIGN exp .)
+    AND             shift and go to state 23
+    OR              shift and go to state 24
+    SUM             shift and go to state 25
+    SUB             shift and go to state 26
+    MUL             shift and go to state 27
+    DIV             shift and go to state 28
+    MOD             shift and go to state 29
 
