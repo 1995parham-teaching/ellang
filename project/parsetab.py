@@ -6,9 +6,9 @@ _tabversion = '3.10'
 
 _lr_method = 'LALR'
 
-_lr_signature = 'leftASSIGNleftORleftANDleftSUMSUBleftMULDIVMODAND ASSIGN BOOLEAN COLON COMMA DIV ELSE ELSEIF EQ ERROR FALSE FLOAT FLOATNUMBER FOR FUNCTION GE GT ID IF IN INTEGER INTEGERNUMBER LCB LE LRB LSB LT MAIN MOD MUL NE NOT ON OR PRINT RCB RETURN RRB RSB SEMICOLON SUB SUM TRUE WHERE WHILEprogram : MAIN LRB RRB blocktype : INTEGER\n                | FLOAT\n                | BOOLEANiddec : ID\n                 | lvalue ASSIGN expidlist : iddec\n                  | idlist COMMA iddecvardec : idlist COLON type SEMICOLONblock : LCB stmtlist RCBstmtlist : stmtlist stmt\n                    | emptylvalue : IDstmt : exp SEMICOLON\n                | vardecexp : lvalue ASSIGN exp\n               | const\n               | exp AND exp\n               | exp OR exp\n               | exp SUM exp\n               | exp SUB exp\n               | exp MUL exp\n               | exp DIV exp\n               | exp MOD expconst : INTEGERNUMBER\n                 | FLOATNUMBER\n                 | TRUE\n                 | FALSEempty :'
+_lr_signature = 'leftASSIGNleftORleftANDleftSUMSUBleftMULDIVMODAND ASSIGN BOOLEAN COLON COMMA DIV ELSE ELSEIF EQ ERROR FALSE FLOAT FLOATNUMBER FOR FUNCTION GE GT ID IF IN INTEGER INTEGERNUMBER LCB LE LRB LSB LT MAIN MOD MUL NE NOT ON OR PRINT RCB RETURN RRB RSB SEMICOLON SUB SUM TRUE WHERE WHILEprogram : MAIN LRB RRB blocktype : INTEGER\n                | FLOAT\n                | BOOLEANiddec : lvalue\n                 | lvalue LSB exp RSB\n                 | lvalue ASSIGN expidlist : iddec\n                  | idlist COMMA iddecvardec : idlist COLON type SEMICOLONblock : LCB stmtlist RCBstmtlist : stmtlist stmt\n                    | emptylvalue : IDstmt : exp SEMICOLON\n                | vardecexp : lvalue ASSIGN exp\n               | const\n               | exp AND exp\n               | exp OR exp\n               | exp SUM exp\n               | exp SUB exp\n               | exp MUL exp\n               | exp DIV exp\n               | exp MOD exp\n               | lvalueconst : INTEGERNUMBER\n                 | FLOATNUMBER\n                 | TRUE\n                 | FALSEempty :'
     
-_lr_action_items = {'MAIN':([0,],[2,]),'$end':([1,5,9,],[0,-1,-10,]),'LRB':([2,],[3,]),'RRB':([3,],[4,]),'LCB':([4,],[6,]),'RCB':([6,7,8,10,12,22,51,],[-29,9,-12,-11,-15,-14,-9,]),'ID':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,32,50,51,52,],[-29,16,-12,-11,-15,-14,35,35,35,35,35,35,35,35,48,35,-9,35,]),'INTEGERNUMBER':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,50,51,52,],[-29,17,-12,-11,-15,-14,17,17,17,17,17,17,17,17,17,-9,17,]),'FLOATNUMBER':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,50,51,52,],[-29,18,-12,-11,-15,-14,18,18,18,18,18,18,18,18,18,-9,18,]),'TRUE':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,50,51,52,],[-29,19,-12,-11,-15,-14,19,19,19,19,19,19,19,19,19,-9,19,]),'FALSE':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,50,51,52,],[-29,20,-12,-11,-15,-14,20,20,20,20,20,20,20,20,20,-9,20,]),'SEMICOLON':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,43,44,45,46,53,],[22,-17,-25,-26,-27,-28,-18,-19,-20,-21,-22,-23,-24,-16,51,-2,-3,-4,-16,]),'AND':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[23,-17,-25,-26,-27,-28,-18,23,-20,-21,-22,-23,-24,23,23,23,]),'OR':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[24,-17,-25,-26,-27,-28,-18,-19,-20,-21,-22,-23,-24,24,24,24,]),'SUM':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[25,-17,-25,-26,-27,-28,25,25,-20,-21,-22,-23,-24,25,25,25,]),'SUB':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[26,-17,-25,-26,-27,-28,26,26,-20,-21,-22,-23,-24,26,26,26,]),'MUL':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[27,-17,-25,-26,-27,-28,27,27,27,27,-22,-23,-24,27,27,27,]),'DIV':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[28,-17,-25,-26,-27,-28,28,28,28,28,-22,-23,-24,28,28,28,]),'MOD':([11,14,17,18,19,20,33,36,37,38,39,40,41,42,53,54,],[29,-17,-25,-26,-27,-28,29,29,29,29,-22,-23,-24,29,29,29,]),'ASSIGN':([13,16,34,35,48,49,],[30,-13,50,-13,-13,52,]),'COLON':([14,15,16,17,18,19,20,21,33,36,37,38,39,40,41,42,47,48,53,54,],[-17,31,-5,-25,-26,-27,-28,-7,-18,-19,-20,-21,-22,-23,-24,-6,-8,-5,-16,-6,]),'COMMA':([14,15,16,17,18,19,20,21,33,36,37,38,39,40,41,42,47,48,53,54,],[-17,32,-5,-25,-26,-27,-28,-7,-18,-19,-20,-21,-22,-23,-24,-6,-8,-5,-16,-6,]),'INTEGER':([31,],[44,]),'FLOAT':([31,],[45,]),'BOOLEAN':([31,],[46,]),}
+_lr_action_items = {'MAIN':([0,],[2,]),'$end':([1,5,9,],[0,-1,-11,]),'LRB':([2,],[3,]),'RRB':([3,],[4,]),'LCB':([4,],[6,]),'RCB':([6,7,8,10,12,22,52,],[-31,9,-13,-12,-16,-15,-10,]),'ID':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,31,33,50,52,53,],[-31,16,-13,-12,-16,-15,16,16,16,16,16,16,16,16,16,16,16,-10,16,]),'INTEGERNUMBER':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,31,50,52,53,],[-31,17,-13,-12,-16,-15,17,17,17,17,17,17,17,17,17,17,-10,17,]),'FLOATNUMBER':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,31,50,52,53,],[-31,18,-13,-12,-16,-15,18,18,18,18,18,18,18,18,18,18,-10,18,]),'TRUE':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,31,50,52,53,],[-31,19,-13,-12,-16,-15,19,19,19,19,19,19,19,19,19,19,-10,19,]),'FALSE':([6,7,8,10,12,22,23,24,25,26,27,28,29,30,31,50,52,53,],[-31,20,-13,-12,-16,-15,20,20,20,20,20,20,20,20,20,20,-10,20,]),'SEMICOLON':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,44,45,46,47,54,],[22,-26,-18,-14,-27,-28,-29,-30,-19,-26,-20,-21,-22,-23,-24,-25,-17,52,-2,-3,-4,-17,]),'AND':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[23,-26,-18,-14,-27,-28,-29,-30,-19,-26,23,-21,-22,-23,-24,-25,23,23,23,23,]),'OR':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[24,-26,-18,-14,-27,-28,-29,-30,-19,-26,-20,-21,-22,-23,-24,-25,24,24,24,24,]),'SUM':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[25,-26,-18,-14,-27,-28,-29,-30,25,-26,25,-21,-22,-23,-24,-25,25,25,25,25,]),'SUB':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[26,-26,-18,-14,-27,-28,-29,-30,26,-26,26,-21,-22,-23,-24,-25,26,26,26,26,]),'MUL':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[27,-26,-18,-14,-27,-28,-29,-30,27,-26,27,27,27,-23,-24,-25,27,27,27,27,]),'DIV':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[28,-26,-18,-14,-27,-28,-29,-30,28,-26,28,28,28,-23,-24,-25,28,28,28,28,]),'MOD':([11,13,14,16,17,18,19,20,34,35,36,37,38,39,40,41,42,43,54,55,],[29,-26,-18,-14,-27,-28,-29,-30,29,-26,29,29,29,-23,-24,-25,29,29,29,29,]),'ASSIGN':([13,16,35,49,],[30,-14,50,53,]),'COLON':([13,14,15,16,17,18,19,20,21,34,35,36,37,38,39,40,41,42,48,49,51,54,55,],[-5,-18,32,-14,-27,-28,-29,-30,-8,-19,-26,-20,-21,-22,-23,-24,-25,-7,-9,-5,-6,-17,-7,]),'COMMA':([13,14,15,16,17,18,19,20,21,34,35,36,37,38,39,40,41,42,48,49,51,54,55,],[-5,-18,33,-14,-27,-28,-29,-30,-8,-19,-26,-20,-21,-22,-23,-24,-25,-7,-9,-5,-6,-17,-7,]),'LSB':([13,16,49,],[31,-14,31,]),'RSB':([14,16,17,18,19,20,34,35,36,37,38,39,40,41,43,54,],[-18,-14,-27,-28,-29,-30,-19,-26,-20,-21,-22,-23,-24,-25,51,-17,]),'INTEGER':([32,],[45,]),'FLOAT':([32,],[46,]),'BOOLEAN':([32,],[47,]),}
 
 _lr_action = {}
 for _k, _v in _lr_action_items.items():
@@ -17,7 +17,7 @@ for _k, _v in _lr_action_items.items():
       _lr_action[_x][_k] = _y
 del _lr_action_items
 
-_lr_goto_items = {'program':([0,],[1,]),'block':([4,],[5,]),'stmtlist':([6,],[7,]),'empty':([6,],[8,]),'stmt':([7,],[10,]),'exp':([7,23,24,25,26,27,28,29,30,50,52,],[11,33,36,37,38,39,40,41,42,53,54,]),'vardec':([7,],[12,]),'lvalue':([7,23,24,25,26,27,28,29,30,32,50,52,],[13,34,34,34,34,34,34,34,34,49,34,34,]),'const':([7,23,24,25,26,27,28,29,30,50,52,],[14,14,14,14,14,14,14,14,14,14,14,]),'idlist':([7,],[15,]),'iddec':([7,32,],[21,47,]),'type':([31,],[43,]),}
+_lr_goto_items = {'program':([0,],[1,]),'block':([4,],[5,]),'stmtlist':([6,],[7,]),'empty':([6,],[8,]),'stmt':([7,],[10,]),'exp':([7,23,24,25,26,27,28,29,30,31,50,53,],[11,34,36,37,38,39,40,41,42,43,54,55,]),'vardec':([7,],[12,]),'lvalue':([7,23,24,25,26,27,28,29,30,31,33,50,53,],[13,35,35,35,35,35,35,35,35,35,49,35,35,]),'const':([7,23,24,25,26,27,28,29,30,31,50,53,],[14,14,14,14,14,14,14,14,14,14,14,14,]),'idlist':([7,],[15,]),'iddec':([7,33,],[21,48,]),'type':([32,],[44,]),}
 
 _lr_goto = {}
 for _k, _v in _lr_goto_items.items():
@@ -27,33 +27,35 @@ for _k, _v in _lr_goto_items.items():
 del _lr_goto_items
 _lr_productions = [
   ("S' -> program","S'",1,None,None,None),
-  ('program -> MAIN LRB RRB block','program',4,'p_program','parser.py',25),
-  ('type -> INTEGER','type',1,'p_type','parser.py',59),
-  ('type -> FLOAT','type',1,'p_type','parser.py',60),
-  ('type -> BOOLEAN','type',1,'p_type','parser.py',61),
-  ('iddec -> ID','iddec',1,'p_iddec','parser.py',66),
-  ('iddec -> lvalue ASSIGN exp','iddec',3,'p_iddec','parser.py',67),
-  ('idlist -> iddec','idlist',1,'p_idlist','parser.py',79),
-  ('idlist -> idlist COMMA iddec','idlist',3,'p_idlist','parser.py',80),
-  ('vardec -> idlist COLON type SEMICOLON','vardec',4,'p_vardec','parser.py',84),
-  ('block -> LCB stmtlist RCB','block',3,'p_block','parser.py',108),
-  ('stmtlist -> stmtlist stmt','stmtlist',2,'p_stmtlist','parser.py',112),
-  ('stmtlist -> empty','stmtlist',1,'p_stmtlist','parser.py',113),
-  ('lvalue -> ID','lvalue',1,'p_lvalue','parser.py',117),
-  ('stmt -> exp SEMICOLON','stmt',2,'p_stmt','parser.py',133),
-  ('stmt -> vardec','stmt',1,'p_stmt','parser.py',134),
-  ('exp -> lvalue ASSIGN exp','exp',3,'p_exp','parser.py',160),
-  ('exp -> const','exp',1,'p_exp','parser.py',161),
-  ('exp -> exp AND exp','exp',3,'p_exp','parser.py',162),
-  ('exp -> exp OR exp','exp',3,'p_exp','parser.py',163),
-  ('exp -> exp SUM exp','exp',3,'p_exp','parser.py',164),
-  ('exp -> exp SUB exp','exp',3,'p_exp','parser.py',165),
-  ('exp -> exp MUL exp','exp',3,'p_exp','parser.py',166),
-  ('exp -> exp DIV exp','exp',3,'p_exp','parser.py',167),
-  ('exp -> exp MOD exp','exp',3,'p_exp','parser.py',168),
-  ('const -> INTEGERNUMBER','const',1,'p_const','parser.py',182),
-  ('const -> FLOATNUMBER','const',1,'p_const','parser.py',183),
-  ('const -> TRUE','const',1,'p_const','parser.py',184),
-  ('const -> FALSE','const',1,'p_const','parser.py',185),
-  ('empty -> <empty>','empty',0,'p_empty','parser.py',206),
+  ('program -> MAIN LRB RRB block','program',4,'p_program','parser.py',26),
+  ('type -> INTEGER','type',1,'p_type','parser.py',60),
+  ('type -> FLOAT','type',1,'p_type','parser.py',61),
+  ('type -> BOOLEAN','type',1,'p_type','parser.py',62),
+  ('iddec -> lvalue','iddec',1,'p_iddec','parser.py',67),
+  ('iddec -> lvalue LSB exp RSB','iddec',4,'p_iddec','parser.py',68),
+  ('iddec -> lvalue ASSIGN exp','iddec',3,'p_iddec','parser.py',69),
+  ('idlist -> iddec','idlist',1,'p_idlist','parser.py',78),
+  ('idlist -> idlist COMMA iddec','idlist',3,'p_idlist','parser.py',79),
+  ('vardec -> idlist COLON type SEMICOLON','vardec',4,'p_vardec','parser.py',83),
+  ('block -> LCB stmtlist RCB','block',3,'p_block','parser.py',107),
+  ('stmtlist -> stmtlist stmt','stmtlist',2,'p_stmtlist','parser.py',111),
+  ('stmtlist -> empty','stmtlist',1,'p_stmtlist','parser.py',112),
+  ('lvalue -> ID','lvalue',1,'p_lvalue','parser.py',116),
+  ('stmt -> exp SEMICOLON','stmt',2,'p_stmt','parser.py',132),
+  ('stmt -> vardec','stmt',1,'p_stmt','parser.py',133),
+  ('exp -> lvalue ASSIGN exp','exp',3,'p_exp','parser.py',159),
+  ('exp -> const','exp',1,'p_exp','parser.py',160),
+  ('exp -> exp AND exp','exp',3,'p_exp','parser.py',161),
+  ('exp -> exp OR exp','exp',3,'p_exp','parser.py',162),
+  ('exp -> exp SUM exp','exp',3,'p_exp','parser.py',163),
+  ('exp -> exp SUB exp','exp',3,'p_exp','parser.py',164),
+  ('exp -> exp MUL exp','exp',3,'p_exp','parser.py',165),
+  ('exp -> exp DIV exp','exp',3,'p_exp','parser.py',166),
+  ('exp -> exp MOD exp','exp',3,'p_exp','parser.py',167),
+  ('exp -> lvalue','exp',1,'p_exp','parser.py',168),
+  ('const -> INTEGERNUMBER','const',1,'p_const','parser.py',178),
+  ('const -> FLOATNUMBER','const',1,'p_const','parser.py',179),
+  ('const -> TRUE','const',1,'p_const','parser.py',180),
+  ('const -> FALSE','const',1,'p_const','parser.py',181),
+  ('empty -> <empty>','empty',0,'p_empty','parser.py',202),
 ]

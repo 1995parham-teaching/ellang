@@ -10,6 +10,7 @@ m.build()
 class Parser:
     tokens = m.tokens
 
+    # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
         ('left', 'ASSIGN'),
         ('left', 'OR'),
@@ -63,11 +64,9 @@ class Parser:
     #     p[0] = p[1]
 
     def p_iddec(self, p):
-        '''iddec : ID
+        '''iddec : lvalue
+                 | lvalue LSB exp RSB
                  | lvalue ASSIGN exp'''
-    #     '''iddec : ID
-    #              | ID LSB exp RSB
-    #              | ID ASSIGN exp'''
         print("p_iddec")
     #     if len(p) == 2:
     #         p[0] = p[1]
@@ -85,7 +84,7 @@ class Parser:
         print("p_vardec")
 
     # def p_funcdec(self, p):
-    #     '''funcdec : FUNCTION LRB paramdecs RRB COLON type block
+    #     '''funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
     #                | FUNCTION ID LRB paramdecs RRB block'''
     #     print("p_funcdec")
     #
@@ -165,18 +164,15 @@ class Parser:
                | exp SUB exp
                | exp MUL exp
                | exp DIV exp
-               | exp MOD exp'''
-    #            | exp operator exp
+               | exp MOD exp
+               | lvalue'''
     #            | relopexp
-    #            | lvalue
     #            | ID LRB explist RRB
     #            | LRB exp RRB
     #            | ID LRB RRB
     #            | SUB exp
     #            | NOT exp'''
         print("p_exp")
-
-    # https://en.cppreference.com/w/c/language/operator_precedence
 
     def p_const(self, p):
         '''const : INTEGERNUMBER
