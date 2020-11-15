@@ -181,9 +181,9 @@ class Parser:
                | exp MOD exp
                | lvalue
                | relopexp
-               | LRB exp RRB'''
-    #
-    #            | ID LRB explist RRB
+               | LRB exp RRB
+               | lvalue LRB explist RRB'''
+
     #
     #            | ID LRB RRB
     #            | SUB exp
@@ -200,10 +200,10 @@ class Parser:
     #     # p[0] = p[1]
     #
 
-    # def p_explist(self, p):
-    #     '''explist : exp
+    def p_explist(self, p):
+        '''explist : exp'''
     #                | explist COMMA exp'''
-    #     print("p_explist")
+        print("p_explist")
 
     def p_empty(self, p):
         'empty :'
