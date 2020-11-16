@@ -5,7 +5,7 @@ from project.parser import Parser
 try:
     input_file = sys.argv[1]
 except:
-    input_file = 'test1.txt'
+    input_file = 'test.txt'
 
 file = open(input_file)
 data = file.read()

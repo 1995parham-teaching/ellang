@@ -142,11 +142,12 @@ class Parser:
                 | PRINT LRB ID RRB SEMICOLON
                 | IF LRB exp RRB stmt elseiflist ELSE stmt
                 | FOR LRB ID IN ID RRB stmt
-                | RETURN exp SEMICOLON"""
+                | RETURN exp SEMICOLON
+                | ON LRB exp RRB LCB cases RCB SEMICOLON"""
         #     '''stmt :
         #             | block
         #             | WHILE LRB exp RRB stmt
-        #             | ON LRB exp RRB LCB cases RCB SEMICOLON
+        #
         #             '''
         print("p_stmt")
 
@@ -217,7 +218,7 @@ class Parser:
         self.parser = yacc.yacc(module=self, **kwargs)
 
     def test(self):
-        # f = open("../test3.txt")
+        # f = open("../test.txt")
         # s = f.read()
         # result = self.parser.parse(s)
         # print(result)
