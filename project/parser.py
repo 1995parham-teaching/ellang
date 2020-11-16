@@ -44,8 +44,7 @@ class Parser:
     #               # | NUMBER''
 
     def p_declist(self, p):
-        '''declist : dec
-                   | declist dec
+        '''declist : declist dec
                    | empty'''
 
         print("p_declist")
@@ -84,8 +83,8 @@ class Parser:
         print("p_vardec")
 
     def p_funcdec(self, p):
-        '''funcdec : FUNCTION ID LRB paramdecs RRB COLON type block'''
-    #                | FUNCTION ID LRB paramdecs RRB block'''
+        """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
+                   | FUNCTION ID LRB paramdecs RRB block"""
         print("p_funcdec")
 
     def p_paramdecs(self, p):
@@ -124,16 +123,15 @@ class Parser:
                   | ID LSB exp RSB'''
         print("p_lvalue")
 
-    # def p_case(self, p):
-    #     '''case : WHERE const COLON stmtlist'''
-    #     print("p_case")
-    #
-    # def p_cases(self, p):
-    #     '''cases : case
-    #             | cases case
-    #             | empty'''
-    #     print("p_cases")
-    #
+    def p_case(self, p):
+        '''case : WHERE const COLON stmtlist'''
+        print("p_case")
+
+    def p_cases(self, p):
+        """cases : cases case
+                | empty"""
+        print("p_cases")
+
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
                 | vardec
@@ -152,9 +150,8 @@ class Parser:
         print("p_stmt")
 
     def p_elseiflist(self, p):
-        '''elseiflist : empty'''
-        #     '''elseiflist : ELSEIF LRB exp RRB stmt
-        #                   | elseiflist ELSEIF LRB exp RRB stmt'''
+        """elseiflist : empty
+                      | elseiflist ELSEIF LRB exp RRB stmt"""
         print("p_elseiflist")
 
     def p_relopexp(self, p):
@@ -218,7 +215,7 @@ class Parser:
         self.parser = yacc.yacc(module=self, **kwargs)
 
     def test(self):
-        # f = open("../test.txt")
+        # f = open("../test3.txt")
         # s = f.read()
         # result = self.parser.parse(s)
         # print(result)
