@@ -24,8 +24,7 @@ class Parser:
     #     tokens = tokenss
 
     def p_program(self, p):
-        # 'program : declist MAIN LRB RRB block'
-        'program : MAIN LRB RRB block'
+        'program : declist MAIN LRB RRB block'
         print("p_program")
 
     # program → declist
@@ -44,24 +43,24 @@ class Parser:
     #               | expression DIVIDE expression
     #               # | NUMBER''
 
+    def p_declist(self, p):
+        '''declist : dec
+                   | declist dec
+                   | empty'''
 
-    # def p_declist(self, p):
-    #     '''declist : dec
-    #                | declist dec
-    #                | empty'''
-    #
-    #     print("p_declist")
-    #
-    # def p_dec(self, p):
-    #     '''dec : vardec
-    #            | funcdec'''
-    #     print("p_dec")
+        print("p_declist")
+
+    def p_dec(self, p):
+        '''dec : vardec
+               | funcdec'''
+        print("p_dec")
 
     def p_type(self, p):
         '''type : INTEGER
                 | FLOAT
                 | BOOLEAN'''
         print("p_type")
+
     #     p[0] = p[1]
 
     def p_iddec(self, p):
@@ -69,11 +68,11 @@ class Parser:
                  | lvalue LSB exp RSB
                  | lvalue ASSIGN exp'''
         print("p_iddec")
+
     #     if len(p) == 2:
     #         p[0] = p[1]
     #     elif len(p) == 4:
     #         p[1] = p[3]
-
 
     def p_idlist(self, p):
         '''idlist : iddec
@@ -84,25 +83,25 @@ class Parser:
         '''vardec : idlist COLON type SEMICOLON'''
         print("p_vardec")
 
-    # def p_funcdec(self, p):
-    #     '''funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
+    def p_funcdec(self, p):
+        '''funcdec : FUNCTION ID LRB paramdecs RRB COLON type block'''
     #                | FUNCTION ID LRB paramdecs RRB block'''
-    #     print("p_funcdec")
-    #
-    # def p_paramdecs(self, p):
-    #     '''paramdecs : paramdecslist
-    #                  | empty'''
-    #     print("p_paramdecs")
-    #
-    # def p_paramdecslist(self, p):
-    #     '''paramdecslist : paramdec
-    #                      | paramdecslist COMMA paramdec'''
-    #     print("p_paramdecslist")
-    #
-    # def p_paramdec(self, p):
-    #     ''' paramdec : ID COLON type
-    #                  | ID LSB RSB COLON type'''
-    #     print("p_paramdec")
+        print("p_funcdec")
+
+    def p_paramdecs(self, p):
+        """paramdecs : paramdecslist
+                     | empty"""
+        print("p_paramdecs")
+
+    def p_paramdecslist(self, p):
+        '''paramdecslist : paramdec
+                         | paramdecslist COMMA paramdec'''
+        print("p_paramdecslist")
+
+    def p_paramdec(self, p):
+        ''' paramdec : ID COLON type
+                     | ID LSB RSB COLON type'''
+        print("p_paramdec")
 
     def p_block(self, p):
         '''block : LCB stmtlist RCB'''
@@ -136,26 +135,26 @@ class Parser:
     #     print("p_cases")
     #
     def p_stmt(self, p):
-        '''stmt : exp SEMICOLON
+        """stmt : exp SEMICOLON
                 | vardec
-                | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt'''
-    #     '''stmt : RETURN exp SEMICOLON
-    #             | exp SEMICOLON
-    #             | block
-    #             | vardec
-    #             | WHILE LRB exp RRB stmt
-    #             | ON LRB exp RRB LCB cases RCB SEMICOLON
-    #             | FOR LRB ID IN ID RRB stmt
-    #             | IF LRB exp RRB stmt elseiflist
-    #             | IF LRB exp RRB stmt elseiflist ELSE stmt
-    #             | PRINT LRB ID RRB'''
+                | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
+                | IF LRB exp RRB stmt elseiflist
+                | PRINT LRB ID RRB SEMICOLON
+                | IF LRB exp RRB stmt elseiflist ELSE stmt
+                | FOR LRB ID IN ID RRB stmt
+                | RETURN exp SEMICOLON"""
+        #     '''stmt :
+        #             | block
+        #             | WHILE LRB exp RRB stmt
+        #             | ON LRB exp RRB LCB cases RCB SEMICOLON
+        #             '''
         print("p_stmt")
 
-    # def p_elseiflist(self, p):
-    #     '''elseiflist : ELSEIF LRB exp RRB stmt
-    #                   | elseiflist ELSEIF LRB exp RRB stmt
-    #                   | empty'''
-    #     print("p_elseiflist")
+    def p_elseiflist(self, p):
+        '''elseiflist : empty'''
+        #     '''elseiflist : ELSEIF LRB exp RRB stmt
+        #                   | elseiflist ELSEIF LRB exp RRB stmt'''
+        print("p_elseiflist")
 
     def p_relopexp(self, p):
         '''relopexp : exp GT exp
@@ -165,8 +164,8 @@ class Parser:
                     | exp LE exp
                     | exp GE exp'''
 
-    #     '''relopexp : exp relop exp
-    #                 | relopexp relop exp'''
+        #     '''relopexp : exp relop exp
+        #                 | relopexp relop exp'''
         print("p_relopexp")
 
     def p_exp(self, p):
@@ -184,10 +183,10 @@ class Parser:
                | LRB exp RRB
                | lvalue LRB explist RRB'''
 
-    #
-    #            | ID LRB RRB
-    #            | SUB exp
-    #            | NOT exp'''
+        #
+        #            | ID LRB RRB
+        #            | SUB exp
+        #            | NOT exp'''
         print("p_exp")
 
     def p_const(self, p):
@@ -196,13 +195,14 @@ class Parser:
                  | TRUE
                  | FALSE'''
         print("p_const")
+
     #     print(p[1])
     #     # p[0] = p[1]
     #
 
     def p_explist(self, p):
         '''explist : exp'''
-    #                | explist COMMA exp'''
+        #                | explist COMMA exp'''
         print("p_explist")
 
     def p_empty(self, p):
@@ -229,6 +229,7 @@ class Parser:
             if not s: continue
             result = self.parser.parse(s)
             print(result)
+
 
 # -4*(3-5)
 
