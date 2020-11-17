@@ -1,5 +1,4 @@
 import ply.yacc as yacc
-from past.builtins import raw_input
 
 from project.lexer import Lexer
 
@@ -148,7 +147,8 @@ class Parser:
         | exp NE exp
         | exp EQ exp
         | exp LE exp
-        | exp GE exp"""
+        | exp GE exp
+        | relopexp GT exp"""
 
         #     '''relopexp : exp relop exp
         #                 | relopexp relop exp'''
@@ -208,7 +208,7 @@ class Parser:
         # print(result)
         while True:
             try:
-                s = raw_input("calc > ")
+                s = input("calc > ")
             except EOFError:
                 break
             if not s:
