@@ -12,24 +12,22 @@ class Parser:
 
     # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
-        ('left', 'GT', 'LT', 'NE', 'EQ', 'LE', 'GE'),
-        ('left', 'ASSIGN'),
-        ('left', 'OR'),
-        ('left', 'AND'),
-        ('left', 'SUM', 'SUB'),
-        ('left', 'MUL', 'DIV', 'MOD'),
+        ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
+        ("left", "ASSIGN"),
+        ("left", "OR"),
+        ("left", "AND"),
+        ("left", "SUM", "SUB"),
+        ("left", "MUL", "DIV", "MOD"),
     )
 
     # def __init__(self, tokenss):
     #     tokens = tokenss
 
     def p_program(self, p):
-        'program : declist MAIN LRB RRB block'
+        "program : declist MAIN LRB RRB block"
         print("p_program")
 
     # program → declist
-    # main()
-    # block
 
     # def p_expression_plus(self, p):
     #     'expression : expression PLUS term'
@@ -37,35 +35,28 @@ class Parser:
     #     #   p[0]         p[1]    p[2]  p[3]
     #     p[0] = p[1] + p[3]
 
-    # '''expression : expression PLUS expression
-    #               | expression MINUS expression
-    #               | expression TIMES expression
-    #               | expression DIVIDE expression
-    #               # | NUMBER''
-
     def p_declist(self, p):
-        '''declist : declist dec
-                   | empty'''
+        """declist : declist dec
+        | empty"""
 
         print("p_declist")
 
     def p_dec(self, p):
-        '''dec : vardec
-               | funcdec'''
+        """dec : vardec
+        | funcdec"""
         print("p_dec")
 
     def p_type(self, p):
-        '''type : INTEGER
-                | FLOAT
-                | BOOLEAN'''
+        """type : INTEGER
+        | FLOAT
+        | BOOLEAN"""
         print("p_type")
 
     #     p[0] = p[1]
 
     def p_iddec(self, p):
-        '''iddec : lvalue
-                 | lvalue LSB exp RSB
-                 | lvalue ASSIGN exp'''
+        """iddec : lvalue
+        | lvalue ASSIGN exp"""
         print("p_iddec")
 
     #     if len(p) == 2:
@@ -74,124 +65,119 @@ class Parser:
     #         p[1] = p[3]
 
     def p_idlist(self, p):
-        '''idlist : iddec
-                  | idlist COMMA iddec'''
+        """idlist : iddec
+        | idlist COMMA iddec"""
         print("p_idlist")
 
     def p_vardec(self, p):
-        '''vardec : idlist COLON type SEMICOLON'''
+        """vardec : idlist COLON type SEMICOLON"""
         print("p_vardec")
 
     def p_funcdec(self, p):
         """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
-                   | FUNCTION ID LRB paramdecs RRB block"""
+        | FUNCTION ID LRB paramdecs RRB block"""
         print("p_funcdec")
 
     def p_paramdecs(self, p):
         """paramdecs : paramdecslist
-                     | empty"""
+        | empty"""
         print("p_paramdecs")
 
     def p_paramdecslist(self, p):
-        '''paramdecslist : paramdec
-                         | paramdecslist COMMA paramdec'''
+        """paramdecslist : paramdec
+        | paramdecslist COMMA paramdec"""
         print("p_paramdecslist")
 
     def p_paramdec(self, p):
-        ''' paramdec : ID COLON type
-                     | ID LSB RSB COLON type'''
+        """paramdec : ID COLON type
+        | ID LSB RSB COLON type"""
         print("p_paramdec")
 
     def p_block(self, p):
-        '''block : LCB stmtlist RCB'''
+        """block : LCB stmtlist RCB"""
         print("p_block")
 
     def p_stmtlist(self, p):
-        '''stmtlist : stmtlist stmt
-                    | empty'''
+        """stmtlist : stmtlist stmt
+        | empty"""
         print("p_stmtlist")
 
-    # This causes a shift reduce warning
-    # lvalue -> ID LSB exp RSB
-    # or
-    # lvalue -> ID
-    # then
-    # iddec - > lvalue LSB exp RSB
-    # the shifting is the best and correct way so I just don't do anything and let the warning stay
     def p_lvalue(self, p):
-        '''lvalue : ID
-                  | ID LSB exp RSB'''
+        """lvalue : ID
+        | ID dimention"""
         print("p_lvalue")
 
+    # let's see if I can handle multi dimension array
+    def p_dimension(self, p):
+        """dimention : LSB exp RSB
+        | dimention LSB exp RSB"""
+
     def p_case(self, p):
-        '''case : WHERE const COLON stmtlist'''
+        """case : WHERE const COLON stmtlist"""
         print("p_case")
 
     def p_cases(self, p):
         """cases : cases case
-                | empty"""
+        | empty"""
         print("p_cases")
 
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
-                | vardec
-                | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
-                | IF LRB exp RRB stmt elseiflist
-                | PRINT LRB ID RRB SEMICOLON
-                | IF LRB exp RRB stmt elseiflist ELSE stmt
-                | FOR LRB ID IN ID RRB stmt
-                | RETURN exp SEMICOLON
-                | ON LRB exp RRB LCB cases RCB SEMICOLON"""
-        #     '''stmt :
-        #             | block
-        #             | WHILE LRB exp RRB stmt
-        #
-        #             '''
+        | vardec
+        | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
+        | IF LRB exp RRB stmt elseiflist
+        | PRINT LRB ID RRB SEMICOLON
+        | IF LRB exp RRB stmt elseiflist ELSE stmt
+        | FOR LRB ID IN ID RRB stmt
+        | RETURN exp SEMICOLON
+        | ON LRB exp RRB LCB cases RCB SEMICOLON
+        | block
+        | WHILE LRB exp RRB stmt"""
+
         print("p_stmt")
 
     def p_elseiflist(self, p):
         """elseiflist : empty
-                      | elseiflist ELSEIF LRB exp RRB stmt"""
+        | elseiflist ELSEIF LRB exp RRB stmt"""
         print("p_elseiflist")
 
     def p_relopexp(self, p):
-        '''relopexp : exp GT exp
-                    | exp LT exp
-                    | exp NE exp
-                    | exp EQ exp
-                    | exp LE exp
-                    | exp GE exp'''
+        """relopexp : exp GT exp
+        | exp LT exp
+        | exp NE exp
+        | exp EQ exp
+        | exp LE exp
+        | exp GE exp"""
 
         #     '''relopexp : exp relop exp
         #                 | relopexp relop exp'''
         print("p_relopexp")
 
     def p_exp(self, p):
-        '''exp : lvalue ASSIGN exp
-               | const
-               | exp AND exp
-               | exp OR exp
-               | exp SUM exp
-               | exp SUB exp
-               | exp MUL exp
-               | exp DIV exp
-               | exp MOD exp
-               | lvalue
-               | relopexp
-               | LRB exp RRB
-               | lvalue LRB explist RRB'''
+        """exp : lvalue ASSIGN exp
+        | const
+        | exp AND exp
+        | exp OR exp
+        | exp SUM exp
+        | exp SUB exp
+        | exp MUL exp
+        | exp DIV exp
+        | exp MOD exp
+        | lvalue
+        | relopexp
+        | LRB exp RRB
+        | lvalue LRB explist RRB
+        | lvalue LRB RRB"""
+        # | SUB exp
+        # | NOT exp"""
 
-        #
-        #            | ID LRB RRB
-        #            | SUB exp
-        #            | NOT exp'''
         print("p_exp")
 
     def p_const(self, p):
-        '''const : INTEGERNUMBER
-                 | FLOATNUMBER
-                 | TRUE
-                 | FALSE'''
+        """const : INTEGERNUMBER
+        | FLOATNUMBER
+        | TRUE
+        | FALSE"""
         print("p_const")
 
     #     print(p[1])
@@ -199,12 +185,12 @@ class Parser:
     #
 
     def p_explist(self, p):
-        '''explist : exp'''
-        #                | explist COMMA exp'''
+        """explist : exp
+        | explist COMMA exp"""
         print("p_explist")
 
     def p_empty(self, p):
-        'empty :'
+        "empty :"
         print("p_empty")
         pass
 
@@ -221,10 +207,11 @@ class Parser:
         # print(result)
         while True:
             try:
-                s = raw_input('calc > ')
+                s = raw_input("calc > ")
             except EOFError:
                 break
-            if not s: continue
+            if not s:
+                continue
             result = self.parser.parse(s)
             print(result)
 
