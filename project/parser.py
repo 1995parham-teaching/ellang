@@ -18,6 +18,7 @@ class Parser:
         ("left", "AND"),
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
+        ('left', "NOT"),
     )
 
     # def __init__(self, tokenss):
@@ -167,9 +168,9 @@ class Parser:
         | relopexp
         | LRB exp RRB
         | lvalue LRB explist RRB
-        | lvalue LRB RRB"""
-        # | SUB exp
-        # | NOT exp"""
+        | lvalue LRB RRB
+        | SUB exp
+        | NOT exp"""
 
         print("p_exp")
 
