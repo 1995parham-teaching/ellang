@@ -11,6 +11,7 @@ class Parser:
 
     # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
+        ("left", "SEE"),
         ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
         ("left", "ASSIGN"),
         ("left", "OR"),
@@ -18,6 +19,8 @@ class Parser:
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
         ('left', "NOT"),
+        ("nonassoc", "CONDITION"),
+        ("nonassoc", "ELSE", "ELSEIF"),
     )
 
     # def __init__(self, tokenss):
@@ -125,7 +128,7 @@ class Parser:
         """stmt : exp SEMICOLON
         | vardec
         | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
-        | IF LRB exp RRB stmt elseiflist
+        | IF LRB exp RRB stmt elseiflist %prec CONDITION
         | PRINT LRB ID RRB SEMICOLON
         | IF LRB exp RRB stmt elseiflist ELSE stmt
         | FOR LRB ID IN ID RRB stmt
@@ -165,7 +168,7 @@ class Parser:
         | exp DIV exp
         | exp MOD exp
         | lvalue
-        | relopexp
+        | relopexp %prec SEE
         | LRB exp RRB
         | lvalue LRB explist RRB
         | lvalue LRB RRB

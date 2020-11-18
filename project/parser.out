@@ -740,7 +740,6 @@ state 32
     (62) exp -> relopexp .
     (51) relopexp -> relopexp . GT exp
 
-  ! shift/reduce conflict for GT resolved as shift
     RSB             reduce using rule 62 (exp -> relopexp .)
     AND             reduce using rule 62 (exp -> relopexp .)
     OR              reduce using rule 62 (exp -> relopexp .)
@@ -4533,8 +4532,6 @@ state 149
     (37) stmt -> IF LRB exp RRB stmt elseiflist . ELSE stmt
     (44) elseiflist -> elseiflist . ELSEIF LRB exp RRB stmt
 
-  ! shift/reduce conflict for ELSE resolved as shift
-  ! shift/reduce conflict for ELSEIF resolved as shift
     RCB             reduce using rule 35 (stmt -> IF LRB exp RRB stmt elseiflist .)
     FOR             reduce using rule 35 (stmt -> IF LRB exp RRB stmt elseiflist .)
     IF              reduce using rule 35 (stmt -> IF LRB exp RRB stmt elseiflist .)
@@ -5219,9 +5216,3 @@ state 170
     FALSE           reduce using rule 44 (elseiflist -> elseiflist ELSEIF LRB exp RRB stmt .)
     WHERE           reduce using rule 44 (elseiflist -> elseiflist ELSEIF LRB exp RRB stmt .)
 
-WARNING: 
-WARNING: Conflicts:
-WARNING: 
-WARNING: shift/reduce conflict for GT in state 32 resolved as shift
-WARNING: shift/reduce conflict for ELSE in state 149 resolved as shift
-WARNING: shift/reduce conflict for ELSEIF in state 149 resolved as shift

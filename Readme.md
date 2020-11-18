@@ -121,4 +121,8 @@ One problem with the precedence specifier technique is that it is sometimes nece
 operator in certain contexts. For example, consider a unary-minus operator in "3 + 4 * -5". Mathematically, the unary 
 minus is normally given a very high precedence. To deal with this, precedence rules can be given for so-called 
 "fictitious tokens" like this:<br/>
-
+![](images/%25prec.jpg)
+Now, in the grammar file, we can write our unary minus rule like this:<br/>
+![](images/uminus_grammar.jpg)
+In this case, %prec UMINUS overrides the default rule precedence. UMINUS is not an input token or a grammar rule. Instead,
+you shoould think of it as the name of a special marker in the precedence table.
