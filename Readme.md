@@ -115,3 +115,10 @@ messages about "shif/reduce conflict" or "reduce/reduce conflict".A shift/reduce
 can't decide whether or not to reduce a rule or shift a symbol on the parsing stack.By default all shift/reduce conflicts 
 are resolved in favor of shifting.To resolve ambiguity yacc.py allows individual tokens to be assigned a precedence level 
 and associativity.
+
+##### %prec
+One problem with the precedence specifier technique is that it is sometimes necessary to change the precedence of an 
+operator in certain contexts. For example, consider a unary-minus operator in "3 + 4 * -5". Mathematically, the unary 
+minus is normally given a very high precedence. To deal with this, precedence rules can be given for so-called 
+"fictitious tokens" like this:<br/>
+
