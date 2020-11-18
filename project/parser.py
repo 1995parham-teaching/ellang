@@ -13,7 +13,7 @@ class Parser:
     precedence = (
         ("left", "SEE"),
         ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
-        ("left", "ASSIGN"),
+        ("right", "ASSIGN"),
         ("left", "OR"),
         ("left", "AND"),
         ("left", "SUM", "SUB"),
@@ -199,7 +199,8 @@ class Parser:
         pass
 
     def p_error(self, p):
-        print("Syntax error in input")
+        print(p.value)
+        raise Exception("Syntax error at", p)
 
     def build(self, **kwargs):
         self.parser = yacc.yacc(module=self, **kwargs)
