@@ -11,14 +11,13 @@ class Parser:
 
     # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
-        ("left", "SEE"),
         ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
         ("right", "ASSIGN"),
         ("left", "OR"),
         ("left", "AND"),
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
-        ('left', "NOT"),
+        ("left", "NOT"),
         ("nonassoc", "CONDITION"),
         ("nonassoc", "ELSE", "ELSEIF"),
     )
@@ -144,19 +143,6 @@ class Parser:
         | elseiflist ELSEIF LRB exp RRB stmt"""
         print("p_elseiflist")
 
-    def p_relopexp(self, p):
-        """relopexp : exp GT exp
-        | exp LT exp
-        | exp NE exp
-        | exp EQ exp
-        | exp LE exp
-        | exp GE exp
-        | relopexp GT exp"""
-
-        #     '''relopexp : exp relop exp
-        #                 | relopexp relop exp'''
-        print("p_relopexp")
-
     def p_exp(self, p):
         """exp : lvalue ASSIGN exp
         | const
@@ -167,8 +153,13 @@ class Parser:
         | exp MUL exp
         | exp DIV exp
         | exp MOD exp
+        | exp GT exp
+        | exp LT exp
+        | exp NE exp
+        | exp EQ exp
+        | exp LE exp
+        | exp GE exp
         | lvalue
-        | relopexp %prec SEE
         | LRB exp RRB
         | lvalue LRB explist RRB
         | lvalue LRB RRB
@@ -206,22 +197,20 @@ class Parser:
         self.parser = yacc.yacc(module=self, **kwargs)
 
     def test(self):
-        # f = open("../test3.txt")
-        # s = f.read()
-        # result = self.parser.parse(s)
-        # print(result)
-        while True:
-            try:
-                s = input("calc > ")
-            except EOFError:
-                break
-            if not s:
-                continue
-            result = self.parser.parse(s)
-            print(result)
+        f = open("../test3.txt")
+        s = f.read()
+        result = self.parser.parse(s)
+        print(result)
+        # while True:
+        #     try:
+        #         s = input("calc > ")
+        #     except EOFError:
+        #         break
+        #     if not s:
+        #         continue
+        #     result = self.parser.parse(s)
+        #     print(result)
 
-
-# -4*(3-5)
 
 parser = Parser()
 parser.build()
