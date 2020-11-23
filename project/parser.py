@@ -29,6 +29,7 @@ class Parser:
 
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
+        self.codeGenerator.intermediate_code_return()
         print("p_program")
 
     # program → declist
@@ -168,7 +169,10 @@ class Parser:
         | SUB exp
         | NOT exp"""
 
-        self.codeGenerator.generate_arithmetic_code(p)
+        if len(p) == 2:
+            p[0] = p[1]
+        else:
+            self.codeGenerator.generate_arithmetic_code(p)
 
         print("p_exp")
 
@@ -179,7 +183,7 @@ class Parser:
         | FALSE"""
         print("p_const")
         p[0] = TAC()
-        p[0].value = p[1]
+        p[0].value = str(p[1])
 
     def p_explist(self, p):
         """explist : exp
