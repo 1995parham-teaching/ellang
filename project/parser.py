@@ -1,6 +1,7 @@
 import ply.yacc as yacc
-
 from project.lexer import Lexer
+from project.tac import TAC
+from project.codegenerator import CodeGenerator
 
 m = Lexer()
 m.build()
@@ -22,8 +23,9 @@ class Parser:
         ("nonassoc", "ELSE", "ELSEIF"),
     )
 
-    # def __init__(self, tokenss):
-    #     tokens = tokenss
+    def __init__(self):
+        self.codeGenerator = CodeGenerator()
+    #     self.tempCount = 0
 
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
@@ -166,6 +168,8 @@ class Parser:
         | SUB exp
         | NOT exp"""
 
+        self.codeGenerator.generate_arithmetic_code(p)
+
         print("p_exp")
 
     def p_const(self, p):
@@ -174,10 +178,8 @@ class Parser:
         | TRUE
         | FALSE"""
         print("p_const")
-
-    #     print(p[1])
-    #     # p[0] = p[1]
-    #
+        p[0] = TAC()
+        p[0].value = p[1]
 
     def p_explist(self, p):
         """explist : exp
@@ -189,6 +191,11 @@ class Parser:
         print("p_empty")
         pass
 
+    # def new_temp(self):
+    #     temp = "T" + str(self.tempCount)
+    #     self.tempCount += 1
+    #     return temp
+
     def p_error(self, p):
         print(p.value)
         raise Exception("Syntax error at", p)
@@ -197,19 +204,19 @@ class Parser:
         self.parser = yacc.yacc(module=self, **kwargs)
 
     def test(self):
-        f = open("../test3.txt")
-        s = f.read()
-        result = self.parser.parse(s)
-        print(result)
-        # while True:
-        #     try:
-        #         s = input("calc > ")
-        #     except EOFError:
-        #         break
-        #     if not s:
-        #         continue
-        #     result = self.parser.parse(s)
-        #     print(result)
+        # f = open("../test3.txt")
+        # s = f.read()
+        # result = self.parser.parse(s)
+        # print(result)
+        while True:
+            try:
+                s = input("calc > ")
+            except EOFError:
+                break
+            if not s:
+                continue
+            result = self.parser.parse(s)
+            print(result)
 
 
 parser = Parser()
