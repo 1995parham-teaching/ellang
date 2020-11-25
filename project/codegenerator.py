@@ -10,6 +10,7 @@ class CodeGenerator:
 
     def new_temp(self):
         temp = "T" + str(self.tempCount)
+        self.f.write("double " + temp + ";\n")
         self.tempCount += 1
         return temp
 
@@ -19,7 +20,7 @@ class CodeGenerator:
         p[0].code = p[0].place + " = "
         p[0].code += p[1].get_value() + " " + p[2] + " " + p[3].get_value()
 
-        self.f.write(p[0].code + "\n")
+        self.f.write(p[0].code + ";\n")
 
     def intermediate_code_return(self):
         self.f.write("return 0;\n}")
