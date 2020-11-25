@@ -18,6 +18,7 @@ class Parser:
         ("left", "AND"),
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
+        ('right', 'UMINUS'),
         ("left", "NOT"),
         ("nonassoc", "CONDITION"),
         ("nonassoc", "ELSE", "ELSEIF"),
@@ -128,7 +129,6 @@ class Parser:
 
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
-        | vardec
         | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
         | IF LRB exp RRB stmt elseiflist %prec CONDITION
         | PRINT LRB ID RRB SEMICOLON
@@ -137,7 +137,8 @@ class Parser:
         | RETURN exp SEMICOLON
         | ON LRB exp RRB LCB cases RCB SEMICOLON
         | block
-        | WHILE LRB exp RRB stmt"""
+        | WHILE LRB exp RRB stmt
+        | vardec"""
 
         print("p_stmt")
 
@@ -162,15 +163,17 @@ class Parser:
         | exp EQ exp
         | exp LE exp
         | exp GE exp
-        | lvalue
         | LRB exp RRB
         | lvalue LRB explist RRB
         | lvalue LRB RRB
-        | SUB exp
-        | NOT exp"""
+        | SUB exp %prec UMINUS
+        | NOT exp
+        | lvalue"""
 
         if len(p) == 2:
             p[0] = p[1]
+        elif len(p) == 3:
+            self.codeGenerator.generate_not(p)
         else:
             self.codeGenerator.generate_arithmetic_code(p)
 
@@ -183,6 +186,10 @@ class Parser:
         | FALSE"""
         print("p_const")
         p[0] = TAC()
+        if p[1] == "True":
+            p[1] = 1
+        elif p[1] == "False":
+            p[1] = 0
         p[0].value = str(p[1])
 
     def p_explist(self, p):
