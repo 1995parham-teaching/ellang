@@ -212,3 +212,7 @@ venv.bak/
 pip-selfcheck.json
 
 # End of https://www.gitignore.io/api/virtualenv
+
+### Python Lex Yacc (PLY)
+parser.out
+parsetab.py
