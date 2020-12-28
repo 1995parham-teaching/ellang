@@ -7,9 +7,11 @@ import sys
 from ellang.lexer import Lexer
 from ellang.parser import Parser
 
-INPUT_FILE = "test.txt"
 if len(sys.argv) > 1:
     INPUT_FILE = sys.argv[1]
+else:
+    print("please enter the filename")
+    sys.exit(1)
 
 file = open(INPUT_FILE)
 data = file.read()
@@ -17,8 +19,6 @@ file.close()
 
 lexer = Lexer()
 lexer.build()
-# lexer.test(data)
 
-parser = Parser()
-parser.build()
-parser.test()
+parser = Parser().build()
+parser.parse(data)
