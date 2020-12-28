@@ -1,5 +1,5 @@
 import ply.yacc as yacc
-from project.lexer import Lexer
+from ..lexer import Lexer
 from project.tac import TAC
 from project.codegenerator import CodeGenerator
 
@@ -18,7 +18,7 @@ class Parser:
         ("left", "AND"),
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
-        ('right', 'UMINUS'),
+        ("right", "UMINUS"),
         ("left", "NOT"),
         ("nonassoc", "CONDITION"),
         ("nonassoc", "ELSE", "ELSEIF"),
@@ -26,6 +26,7 @@ class Parser:
 
     def __init__(self):
         self.codeGenerator = CodeGenerator()
+
     #     self.tempCount = 0
 
     def p_program(self, p):
