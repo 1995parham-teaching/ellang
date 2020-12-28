@@ -1,11 +1,12 @@
 import sys
-from project.lexer import Lexer
-from project.parser import Parser
+
+from ellang.lexer import Lexer
+from ellang.parser import Parser
 
 try:
     input_file = sys.argv[1]
 except:
-    input_file = 'test.txt'
+    input_file = "test.txt"
 
 file = open(input_file)
 data = file.read()
