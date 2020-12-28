@@ -1,8 +1,8 @@
 import ply.yacc as yacc
 
 from ..lexer import Lexer
-from project.tac import TAC
-from project.codegenerator import CodeGenerator
+from ..gen.tac import TAC
+from ..gen.codegenerator import CodeGenerator
 
 m = Lexer()
 m.build()
@@ -26,14 +26,12 @@ class Parser:
     )
 
     def __init__(self):
-        self.codeGenerator = CodeGenerator()
-
-    #     self.tempCount = 0
+        self.code_generator = CodeGenerator()
 
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
-        self.codeGenerator.intermediate_code_return()
-        print("p_program")
+        code = self.code_generator.intermediate_code_return()
+        print(code)
 
     # program → declist
 
@@ -58,28 +56,28 @@ class Parser:
         """type : INTEGER
         | FLOAT
         | BOOLEAN"""
-        print("p_type")
-
-    #     p[0] = p[1]
+        p[0] = p[1]
 
     def p_iddec(self, p):
         """iddec : lvalue
         | lvalue ASSIGN exp"""
-        print("p_iddec")
-
-    #     if len(p) == 2:
-    #         p[0] = p[1]
-    #     elif len(p) == 4:
-    #         p[1] = p[3]
+        if len(p) == 2:
+            p[0] = TAC(place=p[1], value="0")
+        else:
+            p[0] = TAC(place=p[1], value=p[3].get_value())
 
     def p_idlist(self, p):
         """idlist : iddec
         | idlist COMMA iddec"""
-        print("p_idlist")
+        if len(p) == 2:
+            p[0] = [p[1]]
+        else:
+            p[0] = [*p[1], p[3]]
 
     def p_vardec(self, p):
         """vardec : idlist COLON type SEMICOLON"""
-        print("p_vardec")
+        for id in p[1]:
+            self.code_generator.new_var(id.place, id.get_value(), p[3])
 
     def p_funcdec(self, p):
         """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
@@ -113,12 +111,22 @@ class Parser:
     def p_lvalue(self, p):
         """lvalue : ID
         | ID dimention"""
-        print("p_lvalue")
+        if len(p) == 2:
+            p[0] = p[1]
+        else:
+            p[0] = p[1]
+            for d in p[2]:
+                p[0] += f"[{d}]"
 
-    # let's see if I can handle multi dimension array
     def p_dimension(self, p):
         """dimention : LSB exp RSB
         | dimention LSB exp RSB"""
+        if len(p) == 4:
+            c = self.code_generator.cast(p[2].get_value(), "int")
+            p[0] = [c]
+        else:
+            c = self.code_generator.cast(p[3].get_value(), "int")
+            p[0] = [*p[1], c]
 
     def p_case(self, p):
         """case : WHERE const COLON stmtlist"""
@@ -175,11 +183,9 @@ class Parser:
         if len(p) == 2:
             p[0] = p[1]
         elif len(p) == 3:
-            self.codeGenerator.generate_not(p)
+            self.code_generator.generate_not(p)
         else:
-            self.codeGenerator.generate_arithmetic_code(p)
-
-        print("p_exp")
+            self.code_generator.generate_arithmetic_code(p)
 
     def p_const(self, p):
         """const : INTEGERNUMBER
@@ -202,36 +208,10 @@ class Parser:
     def p_empty(self, p):
         "empty :"
         print("p_empty")
-        pass
-
-    # def new_temp(self):
-    #     temp = "T" + str(self.tempCount)
-    #     self.tempCount += 1
-    #     return temp
 
     def p_error(self, p):
         print(p.value)
         raise Exception("Syntax error at", p)
 
     def build(self, **kwargs):
-        self.parser = yacc.yacc(module=self, **kwargs)
-
-    def test(self):
-        # f = open("../test3.txt")
-        # s = f.read()
-        # result = self.parser.parse(s)
-        # print(result)
-        while True:
-            try:
-                s = input("calc > ")
-            except EOFError:
-                break
-            if not s:
-                continue
-            result = self.parser.parse(s)
-            print(result)
-
-
-parser = Parser()
-parser.build()
-parser.test()
+        return yacc.yacc(module=self, **kwargs)
