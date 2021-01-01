@@ -151,3 +151,6 @@ Now, in the grammar file, we can write our unary minus rule like this:<br/>
 ![](.images/uminus_grammar.jpg)
 In this case, %prec UMINUS overrides the default rule precedence. UMINUS is not an input token or a grammar rule. Instead,
 you shoould think of it as the name of a special marker in the precedence table.
+
+## References
+- https://www.csd.uwo.ca/~mmorenom/CS447/Lectures/IntermediateCode.html/node4.html
