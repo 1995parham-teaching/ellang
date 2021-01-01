@@ -16,7 +16,7 @@ I'm a newbie so I decided to first write a compiler for a very simple language a
 going to put my exercises in the 101 folder. In this folder I want to write a compiler for a simple calculator which can
 only do plus, minus, times and division.
 
-### Tokenizer
+## Tokenizer
 
 The vary first thing a compiler needs to do is to tokenize the input. To do this it needs a `TOKEN LIST` that defines all
 of the possible token names.
@@ -24,7 +24,7 @@ of the possible token names.
 **Note**: Everything in here is so implicit 😠. For example to define the token list we should write `tokens` 😐 or to
 specify each token we make declarations with a special prefix `t_` to indicate that it defines a token.
 
-##### Token specification
+### Token specification
 
 Token is specified by regex like t_PLUS = r'\+'
 
@@ -41,7 +41,7 @@ If some kind of action needs to be performed a token rule can be specified as a 
    So suppose you define two regex for '=' and '==', if the rules are defined by strings everything is ok but if they are
    defined by functions then you should be careful to put '==' rule before '=' rule.
 
-##### Reserved words
+### Reserved words
 
 We most probably have some reserved word in our language like 'IF' and also have some names that the user can identify
 for example the word price in a line of code like 'int price = 100;'. To handle these words I have a dictionary for reserved
@@ -52,24 +52,24 @@ In the ID token function we check that if the 'ID' is a reserved word we change 
 **Note**: Do not write individual rules for reserved words, It's strange but if you write a rule like t_FOR = r'for' then
 this will be triggered for a word like 'forget' 😐.
 
-##### Comment
+### Comment
 
 The user may like to have write comments among his lines of codes that should be discarded by the compiler, it's easily
 done by defining a token rule that returns no value.
 
-##### Line number
+### Line number
 
 lex.py knows nothing about what constitutes a line as result can't understand the line number, if you don't define a rule
 for '\n' it will consider it as an Illegal character
 
-##### Ignored characters
+### Ignored characters
 
 The `t_ignore` rule is used for characters that should completely be ignored for example whitespace.
 
 **Note**:the characters given in t_ignore are not ignored when such characters are part of other regular expression patterns.
 For example, if you had a rule to capture quoted text, that pattern can include the ignored characters
 
-##### Literal characters
+### Literal characters
 
 A literal character is simply a single character that is returned "as is", there may be so many literal characters in your
 language, it will be boring and time consuming to define them as a token and then define a regex rule for each and every
@@ -77,15 +77,15 @@ of them.We can specify them using the `literals` keyword.Literals are checked af
 returned, both its type and value attributes are set to the character itself.It's possible to write token functions for
 literals but remember to set the token type appropriately.
 
-##### Error handling
+### Error handling
 
 The `t_error()` function is used to handle lexing errors.The t.value contains the rest of the input string
 
-### Parser
+## Parser
 
 I think for lexer part I have done enough now It's time to go to parse phase.
 
-##### Parsing basics
+### Parsing basics
 
 Syntax is usually specified in terms of a BNF grammar.
 
@@ -98,13 +98,13 @@ Take a close look at the bottom example:
 
 ![](.images/shift-reduce.png)
 
-##### Parsing methods
+### Parsing methods
 
 Each grammar rule is defined by a function where the docstring to that function contains the appropriate context-free grammar
 specification.The statements that make up the function body implement the semantic actions of the rule.Each function accepts
 a single argument `p` that is a sequence containing the values of each grammar symbol in the corresponding rule.
 
-##### How does yacc work
+### How does yacc work
 
 yacc.yacc() function looks at the module and attempts to construct all of the LR parsing tables for the grammar. The first
 time yacc.yacc() is invoked, you get the message `Generating LALR tables` since table construction is expensive, the resulting
@@ -119,19 +119,19 @@ If any errors are detected in your grammar specification, yacc.py will raise an 
 - Unused rules and tokens
 - Undefined rules and tokens
 
-##### Combining grammar rule functions
+### Combining grammar rule functions
 
 If parsing performance is a concern, you should resist to put too much conditional processing into a single grammar rule.
 When you add checks to see which grammar rule is being handled, you are actually duplicating the work that the parser has
 already performed.
 
-##### Empty productions
+### Empty productions
 
 One of the things you may like to do is having `epsilon` but in the lex part we didn't define any token for that purpose.
 Well, there is no need you can simply write empty rules anywhere by specifying an empty right hand side but [dabeaz](https://github.com/dabeaz)
 suggests to write an "empty" rule and use that to denote an empty production he says it's easier to read
 
-##### Dealing with ambiguity
+### Dealing with ambiguity
 
 Look at the grammar defined in the "AmbiguousGrammarParser" in lexer.py, this grammar is ambiguous. For example in "3 \* 4 + 5",
 there is no way to tell how the operators are supposed to be grouped.In case of an ambiguous grammar yacc.py will print
@@ -140,7 +140,7 @@ can't decide whether or not to reduce a rule or shift a symbol on the parsing st
 are resolved in favor of shifting.To resolve ambiguity yacc.py allows individual tokens to be assigned a precedence level
 and associativity.
 
-##### %prec
+### %prec
 
 One problem with the precedence specifier technique is that it is sometimes necessary to change the precedence of an
 operator in certain contexts. For example, consider a unary-minus operator in "3 + 4 \* -5". Mathematically, the unary
