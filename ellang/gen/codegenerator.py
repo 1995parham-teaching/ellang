@@ -17,11 +17,16 @@ class CodeGenerator:
         self.to_c: ToC
         self.symtables: List[SymbolTable] = [SymbolTable(parent=None, type="scope", name="root")]
         self._temp_count: int = 0
+        self._label_count: int = 0
         self.output = io.StringIO()
 
     def new_temp(self, var_type="double") -> str:
         t = self.symtables[-1].new_temp(var_type)
         return self.symtables[-1].get_symbol_name(t)
+
+    def new_label(self) -> str:
+        self._label_count += 1
+        return f"L_{self._label_count}"
 
     def new_var(self, id: str, value: TAC, type: str) -> TAC:
         p = TAC()
@@ -41,6 +46,24 @@ class CodeGenerator:
         self.output.write(f"{type} {var} = ({type}) {value};\n")
         self._temp_count += 1
         return var
+
+    def while_(self, stmt: TAC, expression: TAC) -> TAC:
+        p = TAC()
+
+        l_start = self.new_label() if expression.code[0].label == "" else expression.code[0].label
+        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
+        l_condition = self.new_label()
+
+        expression.code[0].label = l_start
+        p.code.extend(expression.code)
+        p.code.append(QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result=""))
+        stmt.code[0].label = l_stmt
+        p.code.extend(stmt.code)
+        p.code.append(QuadRuple(operator="goto", arg_one=l_start, arg_two="", result=""))
+        p.code.append(QuadRuple(operator="if", arg_one=expression.place, arg_two="", result="", label=l_condition))
+        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
+
+        return p
 
     def scope_start(self):
         self.symtables.append(SymbolTable(parent=self.symtables[-1], type='scope'))
@@ -63,11 +86,11 @@ class CodeGenerator:
         p.place = name
         return p
 
-    def print_(self, id: str) -> TAC:
+    def print_(self, id: str, newline:bool=False) -> TAC:
         p = TAC()
         name = self.symtables[-1].get_symbol_name(id)
         type = self.symtables[-1].get_symbol_type(id)
-        p.code.append(QuadRuple(operator="print", arg_one=name, arg_two=type, result=""))
+        p.code.append(QuadRuple(operator="println" if newline else "print", arg_one=name, arg_two=type, result=""))
         return p
 
     def variable(self, id: str) -> TAC:

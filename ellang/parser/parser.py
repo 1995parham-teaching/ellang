@@ -179,10 +179,15 @@ class Parser:
         """
         p[0] = self.code_generator.print_(p[3])
 
+    def p_stmt_println(self, p):
+        """stmt : PRINTLN LRB ID RRB SEMICOLON
+        """
+        p[0] = self.code_generator.print_(p[3], True)
+
     def p_stmt_while(self, p):
         """stmt : WHILE LRB exp RRB stmt
         """
-        pass
+        p[0] = self.code_generator.while_(p[5], p[3])
 
     def p_stmt_block(self, p):
         """stmt : block"""

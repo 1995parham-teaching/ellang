@@ -6,9 +6,14 @@ main() {
         a = 10;
         c : int;
 
-        print(c);
+        println(c);
 
         d : int;
         d = 1 < 2 < 3;
-        print(d);
+        println(d);
+
+        while (a >= 8) {
+                println(a);
+                a = a - 1;
+        }
 }
