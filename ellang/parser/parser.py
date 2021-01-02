@@ -30,9 +30,14 @@ class Parser:
 
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
-        code = self.code_generator.intermediate_code_return(
-            self.code_generator.statement_from_block(p[5])
-        )
+        block = self.code_generator.statement_from_block(p[5])
+        dec = self.code_generator.statement_from_block(p[1])
+
+        program = TAC()
+        program.code.extend(dec.code)
+        program.code.extend(block.code)
+
+        code = self.code_generator.intermediate_code_return(program)
         print(code)
 
     # program → declist
@@ -43,16 +48,20 @@ class Parser:
     #     #   p[0]         p[1]    p[2]  p[3]
     #     p[0] = p[1] + p[3]
 
-    def p_declist(self, p):
+    @staticmethod
+    def p_declist(p):
         """declist : declist dec
         | empty"""
+        if len(p) == 2:
+            p[0] = []
+        else:
+            p[0] = [*p[1], p[2]]
 
-        print("p_declist")
-
-    def p_dec(self, p):
+    @staticmethod
+    def p_dec(p):
         """dec : vardec
         | funcdec"""
-        print("p_dec")
+        p[0] = p[1]
 
     def p_type(self, p):
         """type : INTEGER
@@ -60,15 +69,17 @@ class Parser:
         | BOOLEAN"""
         p[0] = p[1]
 
-    def p_iddec(self, p):
+    @staticmethod
+    def p_iddec(p):
         """iddec : lvalue
         | lvalue ASSIGN exp"""
         if len(p) == 2:
             p[0] = TAC(place=p[1], value="0")
         else:
-            p[0] = TAC(place=p[1], value=p[3].get_value())
+            p[0] = TAC(place=p[1], value=p[3].get_value(), code=p[3].code)
 
-    def p_idlist(self, p):
+    @staticmethod
+    def p_idlist(p):
         """idlist : iddec
         | idlist COMMA iddec"""
         if len(p) == 2:
@@ -78,8 +89,9 @@ class Parser:
 
     def p_vardec(self, p):
         """vardec : idlist COLON type SEMICOLON"""
+        p[0] = TAC()
         for id in p[1]:
-            self.code_generator.new_var(id.place, id.get_value(), p[3])
+            p[0].code.extend(self.code_generator.new_var(id.place, id, p[3]).code)
 
     def p_funcdec(self, p):
         """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
@@ -101,11 +113,13 @@ class Parser:
         | ID LSB RSB COLON type"""
         print("p_paramdec")
 
-    def p_block(self, p):
-        """block : LCB stmtlist RCB"""
-        p[0] = p[2]
+    @staticmethod
+    def p_block(p):
+        """block : LCB scope_start stmtlist scope_end RCB"""
+        p[0] = p[3]
 
-    def p_stmtlist(self, p):
+    @staticmethod
+    def p_stmtlist(p):
         """stmtlist : stmtlist stmt
         | empty"""
         if len(p) == 2:
@@ -146,17 +160,30 @@ class Parser:
         """stmt : exp SEMICOLON
         | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
         | IF LRB exp RRB stmt elseiflist %prec CONDITION
-        | PRINT LRB ID RRB SEMICOLON
         | IF LRB exp RRB stmt elseiflist ELSE stmt
         | FOR LRB ID IN ID RRB stmt
         | RETURN exp SEMICOLON
         | ON LRB exp RRB LCB cases RCB SEMICOLON
-        | WHILE LRB exp RRB stmt
-        | vardec"""
+        """
         if len(p) == 3:
             p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_vardec(self, p):
+        """stmt : vardec
+        """
+        p[0] = p[1]
+
+    def p_stmt_print(self, p):
+        """stmt : PRINT LRB ID RRB SEMICOLON
+        """
+        p[0] = self.code_generator.print_(p[3])
+
+    def p_stmt_while(self, p):
+        """stmt : WHILE LRB exp RRB stmt
+        """
+        pass
 
     def p_stmt_block(self, p):
         """stmt : block"""
@@ -187,8 +214,7 @@ class Parser:
         | ID LRB explist RRB
         | ID LRB RRB
         | SUB exp %prec UMINUS
-        | NOT exp
-        | lvalue"""
+        | NOT exp"""
 
         if len(p) == 2:
             p[0] = p[1]
@@ -197,8 +223,15 @@ class Parser:
         elif len(p) == 4:
             if p[1] == "(":
                 p[0] = self.code_generator.enclose(p[2])
+            elif p[2] == "=":
+                p[0] = self.code_generator.assignment(p[1], p[3])
             else:
                 p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
+
+    def p_exp_value(self, p):
+        '''exp : lvalue
+        '''
+        p[0] = self.code_generator.variable(p[1])
 
     def p_const(self, p):
         """const : INTEGERNUMBER
@@ -221,7 +254,16 @@ class Parser:
         else:
             p[0] = [*p[1], p[3]]
 
-    def p_empty(self, p):
+    def p_scope_start(self, p):
+        "scope_start : empty"
+        self.code_generator.scope_start()
+
+    def p_scope_end(self, p):
+        "scope_end : empty"
+        self.code_generator.scope_end()
+
+    @staticmethod
+    def p_empty(p):
         "empty :"
         print("p_empty")
 

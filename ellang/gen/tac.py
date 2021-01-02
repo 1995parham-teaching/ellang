@@ -6,6 +6,10 @@ class TAC:
     """
     Tripe Address Code is stored on parser expressions.
     it contains the information for generating intermediate code.
+
+    `stmt` only contains code
+    `exp` contains code and a place for the result
+    `block` contains an array of `stmt`s
     """
 
     def __init__(

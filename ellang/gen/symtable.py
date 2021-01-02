@@ -1,0 +1,137 @@
+from __future__ import annotations
+from typing import Any, Dict, Optional
+
+
+class SymbolTable:
+    '''
+    Provides symbol table, please note that for handling functions
+    you need more that one symbol table and the array of symbol tables
+    are handled in CodeGenerator class.
+    each symbol table have following attributes:
+        - symbols: symbols and their type
+        - type: the type of symbol table, for example function, scope, etc.
+        - header
+        - meta
+        - parent
+        - temp_id_generator
+
+    | Symbol | Type |
+    |:------:|:----:|
+    | var_1  | int  |
+    '''
+
+    scope_seq = 0
+
+    def __init__(self, parent: Optional[SymbolTable], type: str, name: str=""):
+        self.symbols: Dict[str, Any] = {}
+        self.header = {}
+        self.meta: Dict[str, Dict[str, Any]] = {}
+        self.parent = parent
+        self.temp_id_generator = self._temp_id_generator()
+        self.type = type
+        self.name: str
+        if name == "":
+            self.name = f'scp_{SymbolTable.scope_seq}'
+            SymbolTable.scope_seq += 1
+        else:
+            self.name = name
+
+    @staticmethod
+    def _temp_id_generator():
+        seq = 0
+        while True:
+            yield f"_T{seq}"
+            seq += 1
+
+    def new_temp(self, var_type: str="double"):
+        '''
+        Create a new temporary variable and insert it into symbol table.
+        '''
+        temp_id = next(self.temp_id_generator)
+        self.symbols[temp_id] = var_type
+        return temp_id
+
+    def insert_variable(self, var_id: str, var_type: str):
+        self.symbols[var_id] = var_type
+
+    def insert_meta(self, symbol: str, meta_key: str, meta_value):
+        if symbol in self.meta:
+            self.meta[symbol][meta_key] = meta_value
+        else:
+            self.meta[symbol] = {meta_key: meta_value}
+
+    def insert_scope(self, scope_table: SymbolTable):
+        self.symbols[scope_table.name] = scope_table
+
+    def insert_procedure(self, proc_table):
+        proc_id = proc_table.name
+        self.symbols[proc_id] = proc_table
+
+    def get_parent_function(self):
+        current = self
+        while current.type != 'function':
+            current = current.parent
+        return current
+
+    def get_symbol_type(self, symbol: str):
+        '''
+        Find symbol type from symbol table hierarchy
+        '''
+        current = self
+        result = current.symbols.get(symbol, None)
+        while result is None:
+            if current.parent is not None:
+                current = current.parent
+            else:
+                raise KeyError(symbol)
+            result = current.symbols.get(symbol, None)
+        return result
+
+    def get_symbol_name(self, symbol):
+        '''
+        Get fully qualified name for your given symbol
+        if it exists in symbol table hierarchy.
+        '''
+        if not isinstance(symbol, str):
+            return symbol
+
+        # arrays
+        rest_of_bracket = ''
+        if '[' in symbol:
+            symbol, rest_of_bracket = symbol.split('[', maxsplit=1)
+
+        current = self
+        result = current.symbols.get(symbol, None)
+        while result is None:
+            if current.parent is not None:
+                current = current.parent
+            else:
+                raise KeyError(symbol)
+            result = current.symbols.get(symbol, None)
+        rest = ''
+        if rest_of_bracket != '':
+            rest += '[' + rest_of_bracket
+        return current.generate_symbol_name(symbol) + rest
+
+    def get_symbol_meta(self, symbol):
+        current = self
+        result = current.meta.get(symbol, None)
+        while result is None:
+            if current.parent is not None:
+                current = current.parent
+            else:
+                raise KeyError(symbol)
+            result = current.meta.get(symbol, None)
+        return result
+
+    def generate_symbol_name(self, name):
+        '''
+        Generate fully qualified name for your given name
+        based on symbol table hierarchy.
+        '''
+        current = self
+        while current is not None:
+            scope_name = current.name
+            name = scope_name + '_' + name
+            current = current.parent
+        return name
