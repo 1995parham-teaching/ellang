@@ -47,6 +47,26 @@ class CodeGenerator:
         self._temp_count += 1
         return var
 
+    def if_else(self, stmt_if: TAC,  stmt_else: TAC, condition: TAC) -> TAC:
+        p = TAC()
+
+        l_true = self.new_label() if stmt_if.code[0].label == "" else stmt_if.code[0].label
+        l_false = self.new_label() if stmt_else.code[0].label == "" else stmt_else.code[0].label
+        l_noop = self.new_label()
+
+        p.code.extend(condition.code)
+        p.code.append(QuadRuple(operator="if", arg_one=condition.place, arg_two="", result=""))
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
+        p.code.append(QuadRuple(operator="goto", arg_one=l_false, arg_two="", result=""))
+        stmt_if.code[0].label = l_true
+        p.code.extend(stmt_if.code)
+        p.code.append(QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result=""))
+        stmt_else.code[0].label = l_false
+        p.code.extend(stmt_else.code)
+        p.code.append(QuadRuple(operator="", arg_one="", arg_two="", result="", label=l_noop))
+
+        return p
+
     def while_(self, stmt: TAC, expression: TAC) -> TAC:
         p = TAC()
 

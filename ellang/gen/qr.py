@@ -25,6 +25,9 @@ class QuadRuple:
         return self._to_c()
 
     def _to_c(self) -> str:
+        if self.operator == "":
+            return "0;"
+
         if self.operator == "if":
             return f"if ( {self.arg_one} )"
 

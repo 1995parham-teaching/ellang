@@ -157,8 +157,6 @@ class Parser:
 
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
-        | IF LRB exp RRB stmt elseiflist %prec CONDITION
-        | IF LRB exp RRB stmt elseiflist ELSE stmt
         | FOR LRB ID IN ID RRB stmt
         | RETURN exp SEMICOLON
         | ON LRB exp RRB LCB cases RCB SEMICOLON
@@ -167,6 +165,13 @@ class Parser:
             p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_if(self, p):
+        """
+        stmt : IF LRB exp RRB stmt elseiflist %prec CONDITION
+        | IF LRB exp RRB stmt elseiflist ELSE stmt
+        """
+        pass
 
     def p_stmt_for(self, p):
         """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
