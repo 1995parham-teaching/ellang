@@ -1,7 +1,7 @@
 import ply.yacc as yacc
 
 from ..lexer import Lexer
-from ..gen.tac import TAC, LValue
+from ..gen.tac import Elseif, TAC, LValue
 from ..gen.codegenerator import CodeGenerator
 
 m = Lexer()
@@ -128,7 +128,8 @@ class Parser:
         else:
             p[0] = [*p[1], p[2]]
 
-    def p_lvalue(self, p):
+    @staticmethod
+    def p_lvalue(p):
         """lvalue : ID
         | ID dimention"""
         if len(p) == 2:
@@ -139,7 +140,8 @@ class Parser:
                 p[0].size.append(d.get_value())
                 p[0].code.extend(d.code)
 
-    def p_dimension(self, p):
+    @staticmethod
+    def p_dimension(p):
         """dimention : LSB exp RSB
         | dimention LSB exp RSB"""
         if len(p) == 4:
@@ -172,7 +174,14 @@ class Parser:
         stmt : IF LRB exp RRB stmt elseiflist %prec CONDITION
         | IF LRB exp RRB stmt elseiflist ELSE stmt
         """
-        pass
+        if len(p) == 7:
+            stmt = None
+        else:
+            stmt = p[8]
+        # reverse traverse of elseif list
+        for e in p[6][::-1]:
+            stmt = self.code_generator.if_else(e.stmt, stmt, e.condition)
+        p[0] = self.code_generator.if_else(p[5], stmt, p[3])
 
     def p_stmt_for(self, p):
         """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt"""
@@ -201,7 +210,11 @@ class Parser:
     def p_elseiflist(self, p):
         """elseiflist : empty
         | elseiflist ELSEIF LRB exp RRB stmt"""
-        print("p_elseiflist")
+        if len(p) == 2:
+            p[0] = []
+        else:
+            e = Elseif(p[4], p[6])
+            p[0] = [*p[1], e]
 
     def p_exp(self, p):
         """exp : lvalue ASSIGN exp

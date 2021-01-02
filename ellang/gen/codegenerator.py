@@ -1,5 +1,5 @@
 import io
-from typing import List
+from typing import List, Optional
 from ellang.gen.symtable import SymbolTable
 
 from .tac import TAC, LValue
@@ -69,8 +69,16 @@ class CodeGenerator:
 
         return p
 
-    def if_else(self, stmt_if: TAC, stmt_else: TAC, condition: TAC) -> TAC:
+    def if_else(
+        self, stmt_if: TAC, stmt_else: Optional[TAC], condition: TAC
+    ) -> TAC:
         p = TAC()
+
+        if stmt_else is None:
+            stmt_else = TAC()
+            stmt_else.code.append(
+                QuadRuple(operator="", arg_one="", arg_two="", result="")
+            )
 
         l_true = (
             self.new_label()
@@ -113,6 +121,11 @@ class CodeGenerator:
 
     def while_(self, stmt: TAC, expression: TAC) -> TAC:
         p = TAC()
+
+        if len(expression.code) == 0:
+            expression.code.append(
+                QuadRuple(operator="", arg_one="", arg_two="", result="")
+            )
 
         l_start = (
             self.new_label()
@@ -157,6 +170,11 @@ class CodeGenerator:
         self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC
     ) -> TAC:
         p = TAC()
+
+        if len(condition.code) == 0:
+            condition.code.append(
+                QuadRuple(operator="", arg_one="", arg_two="", result="")
+            )
 
         l_start = (
             self.new_label()

@@ -55,3 +55,14 @@ class TAC:
         if self.value == "":
             return self.place
         return self.value
+
+
+class Elseif:
+    """
+    elseif list in the grammer contains the information about the elsif clauses but there must be the
+    way for carring these information to the if clause and this is the way.
+    """
+
+    def __init__(self, condition: TAC, stmt: TAC):
+        self.condition = condition
+        self.stmt = stmt
