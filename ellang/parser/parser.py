@@ -94,10 +94,15 @@ class Parser:
                 self.code_generator.new_var(id.place, id, p[3]).code
             )
 
+    def p_funcdec_start(self, p):
+        """funcdec_start : FUNCTION ID"""
+        print(f"fundec start {p[2]}")
+        p[0] = p[2]
+
     def p_funcdec(self, p):
-        """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
-        | FUNCTION ID LRB paramdecs RRB block"""
-        print("p_funcdec")
+        """funcdec : funcdec_start LRB paramdecs RRB COLON type block
+        | funcdec_start LRB paramdecs RRB block"""
+        print(f"p_funcdec end with {p[1]}")
 
     def p_paramdecs(self, p):
         """paramdecs : paramdecslist
