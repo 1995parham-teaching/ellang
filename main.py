@@ -21,4 +21,9 @@ lexer = Lexer()
 lexer.build()
 
 parser = Parser().build()
-parser.parse(data)
+result = parser.parse(data)
+
+if result is not None:
+    c_file = open("out/main.c", "w+")
+    c_file.write(result)
+    c_file.close()
