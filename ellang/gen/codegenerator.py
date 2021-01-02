@@ -60,6 +60,7 @@ class CodeGenerator:
         p.code.extend(expression.code)
         name = self.symtables[-1].get_symbol_name(id)
         p.code.append(QuadRuple(operator="=", arg_one=expression.get_value(), arg_two="", result=name))
+        p.place = name
         return p
 
     def print_(self, id: str) -> TAC:
@@ -107,40 +108,17 @@ class CodeGenerator:
         p.place = self.new_temp()
         result = p.place
         if operator == "and":
-            if arg_one.get_value() == "0" or arg_two.get_value() == "0":
-                p.code.append(
-                    QuadRuple(
-                        operator="=", arg_one="0", arg_two="", result=result
-                    )
-                )
-            else:
-                p.code.append(
-                    QuadRuple(
-                        operator="=", arg_one="1", arg_two="", result=result
-                    )
-                )
-        elif operator == "or":
-            if arg_one.get_value() != "0" or arg_two.get_value() != "0":
-                p.code.append(
-                    QuadRuple(
-                        operator="=", arg_one="1", arg_two="", result=result
-                    )
-                )
-            else:
-                p.code.append(
-                    QuadRuple(
-                        operator="=", arg_one="0", arg_two="", result=result
-                    )
-                )
-        else:
-            p.code.append(
-                QuadRuple(
-                    operator=operator,
-                    arg_one=arg_one.get_value(),
-                    arg_two=arg_two.get_value(),
-                    result=result,
-                )
+            operator = "*"
+        if operator == "or":
+            operator = "+"
+        p.code.append(
+            QuadRuple(
+                operator=operator,
+                arg_one=arg_one.get_value(),
+                arg_two=arg_two.get_value(),
+                result=result,
             )
+        )
         return p
 
     def intermediate_code_return(self, program: TAC) -> str:

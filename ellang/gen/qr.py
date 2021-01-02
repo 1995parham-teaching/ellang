@@ -34,7 +34,7 @@ class QuadRuple:
         if self.operator in ["-", "!"] and self.arg_two == "":
             return f"{self.result} = {self.operator}{self.arg_one};"
 
-        if self.operator in ["+", "-", "*", "/", "%"]:
+        if self.operator in ["+", "-", "*", "/", "%", "==", "<=", ">=", ">", "<"]:
             return f"{self.result} = {self.arg_one} {self.operator} {self.arg_two};"
 
         if self.operator == "=":
