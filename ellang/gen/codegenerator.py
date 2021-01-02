@@ -1,6 +1,9 @@
 import io
+from typing import List, Union
 
 from .tac import TAC
+from .qr import QuadRuple
+from .to_c import ToC
 
 
 class CodeGenerator:
@@ -10,6 +13,7 @@ class CodeGenerator:
     """
 
     def __init__(self):
+        self.to_c: ToC
         self._temp_count: int = 0
         self.output = io.StringIO()
         self.output.write("#include <stdio.h>\nint main() {\n")
@@ -36,52 +40,102 @@ class CodeGenerator:
         self._temp_count += 1
         return var
 
-    def generate_arithmetic_code(self, p):
+    def statement_from_block(self, block: List[TAC]) -> TAC:
+        p = TAC()
+        for stmt in block:
+            p.code.extend(stmt.code)
+        return p
+
+    def enclose(self, expression: TAC) -> TAC:
+        """
+        Create new expression from an expression
+        that is enclosed in paranthesis.
+        """
+        p = TAC()
+        p.code.extend(expression.code)
+        p.place = self.new_temp()
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one=expression.get_value(),
+                arg_two="",
+                result=p.place,
+            )
+        )
+        return p
+
+    def arithmetic(self, arg_one: TAC, operator: str, arg_two: TAC) -> TAC:
         """
         Generate arithmatic code based on given parser expression.
-        p[1] = first operand
-        p[2] = operator
-        p[3] = second operand
-
         Please note that in the next states we will use the place parameter
         to access the expression results.
         """
-        p[0] = TAC()
-        p[0].place = self.new_temp()
-        p[0].code = p[0].place + " = "
-        if p[2] == "and":
-            if p[1].get_value() == "0" or p[3].get_value() == "0":
-                p[0].code += "0"
+        p = TAC()
+        p.code.extend(arg_one.code)
+        p.code.extend(arg_two.code)
+        p.place = self.new_temp()
+        result = p.place
+        if operator == "and":
+            if arg_one.get_value() == "0" or arg_two.get_value() == "0":
+                p.code.append(
+                    QuadRuple(
+                        operator="=", arg_one="0", arg_two="", result=result
+                    )
+                )
             else:
-                p[0].code += "1"
-        elif p[2] == "or":
-            if p[1].get_value() != "0" or p[3].get_value() != "0":
-                p[0].code += "1"
+                p.code.append(
+                    QuadRuple(
+                        operator="=", arg_one="1", arg_two="", result=result
+                    )
+                )
+        elif operator == "or":
+            if arg_one.get_value() != "0" or arg_two.get_value() != "0":
+                p.code.append(
+                    QuadRuple(
+                        operator="=", arg_one="1", arg_two="", result=result
+                    )
+                )
             else:
-                p[0].code += "0"
+                p.code.append(
+                    QuadRuple(
+                        operator="=", arg_one="0", arg_two="", result=result
+                    )
+                )
         else:
-            p[0].code += p[1].get_value() + " " + p[2] + " " + p[3].get_value()
+            p.code.append(
+                QuadRuple(
+                    operator=operator,
+                    arg_one=arg_one.get_value(),
+                    arg_two=arg_two.get_value(),
+                    result=result,
+                )
+            )
+        return p
 
-        self.output.write(p[0].code + ";\n")
-
-    def intermediate_code_return(self) -> str:
+    def intermediate_code_return(self, program: TAC) -> str:
         """
         Close the main in generated code
         """
-        self.output.write("return 0;\n}")
-        return self.output.getvalue()
+        program.code.append(QuadRuple("return", "", "", ""))
+        self.to_c = ToC(program.code)
+        return self.to_c.to_c()
 
-    def generate_not(self, p):
+    def not_(self, operator: str, arg: TAC) -> TAC:
         """
         Generate not/negative code based on given parser expression.
-        p[1] = not/negative operator
-        p[2] = operator
         """
-        p[0] = TAC()
-        p[0].place = self.new_temp()
-        p[0].code = p[0].place + " = "
-        if p[1] == "not":
-            p[1] = "!"
-        p[0].code += p[1] + " " + p[2].get_value()
+        p = TAC()
+        p.place = self.new_temp()
+        p.code.extend(arg.code)
+        if operator == "not":
+            operator = "!"
+        p.code.append(
+            QuadRuple(
+                operator=operator,
+                arg_one=arg.get_value(),
+                arg_two="",
+                result=p.place,
+            )
+        )
 
-        self.output.write(p[0].code + ";\n")
+        return p
