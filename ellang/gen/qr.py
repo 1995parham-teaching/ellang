@@ -49,6 +49,12 @@ class QuadRuple:
             else:
                 return f'printf("%d", {self.arg_one});'
 
+        if self.operator == "println":
+            if self.arg_two in ["float", "double"]:
+                return f'printf("%g\\n", {self.arg_one});'
+            else:
+                return f'printf("%d\\n", {self.arg_one});'
+
         if self.operator == "return":
             return "return 0;"
 

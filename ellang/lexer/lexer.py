@@ -8,6 +8,7 @@ class Lexer:
         "bool": "BOOLEAN",
         "fun": "FUNCTION",
         "print": "PRINT",
+        "println": "PRINTLN",
         "return": "RETURN",
         "main": "MAIN",
         "if": "IF",
