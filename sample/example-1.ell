@@ -5,4 +5,10 @@ main() {
         1373 + 5;
         a = 10;
         c : int;
+
+        print(c);
+
+        d : int;
+        d = 1 < 2 < 3;
+        print(d);
 }
