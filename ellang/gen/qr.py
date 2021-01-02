@@ -43,6 +43,12 @@ class QuadRuple:
         if self.operator == "rand":
             return f"{self.result} = rand();"
 
+        if self.operator == "print":
+            if self.arg_two in ["float", "double"]:
+                return f'printf("%g\\n", {self.arg_one})'
+            else:
+                return f'printf("%g\\n", {self.arg_one})'
+
         if self.operator == "return":
             return "return 0;"
 
