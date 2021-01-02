@@ -5,6 +5,7 @@ name = "pypi"
 
 [packages]
 ply = "*"
+click = "*"
 
 [dev-packages]
 
