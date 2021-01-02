@@ -30,7 +30,9 @@ class Parser:
 
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
-        code = self.code_generator.intermediate_code_return()
+        code = self.code_generator.intermediate_code_return(
+            self.code_generator.statement_from_block(p[5])
+        )
         print(code)
 
     # program → declist
@@ -101,12 +103,15 @@ class Parser:
 
     def p_block(self, p):
         """block : LCB stmtlist RCB"""
-        print("p_block")
+        p[0] = p[2]
 
     def p_stmtlist(self, p):
         """stmtlist : stmtlist stmt
         | empty"""
-        print("p_stmtlist")
+        if len(p) == 2:
+            p[0] = []
+        else:
+            p[0] = [*p[1], p[2]]
 
     def p_lvalue(self, p):
         """lvalue : ID
@@ -146,11 +151,16 @@ class Parser:
         | FOR LRB ID IN ID RRB stmt
         | RETURN exp SEMICOLON
         | ON LRB exp RRB LCB cases RCB SEMICOLON
-        | block
         | WHILE LRB exp RRB stmt
         | vardec"""
+        if len(p) == 3:
+            p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_block(self, p):
+        """stmt : block"""
+        p[0] = self.code_generator.statement_from_block(p[1])
 
     def p_elseiflist(self, p):
         """elseiflist : empty
@@ -174,8 +184,8 @@ class Parser:
         | exp LE exp
         | exp GE exp
         | LRB exp RRB
-        | lvalue LRB explist RRB
-        | lvalue LRB RRB
+        | ID LRB explist RRB
+        | ID LRB RRB
         | SUB exp %prec UMINUS
         | NOT exp
         | lvalue"""
@@ -183,9 +193,12 @@ class Parser:
         if len(p) == 2:
             p[0] = p[1]
         elif len(p) == 3:
-            self.code_generator.generate_not(p)
-        else:
-            self.code_generator.generate_arithmetic_code(p)
+            p[0] = self.code_generator.not_(p[1], p[2])
+        elif len(p) == 4:
+            if p[1] == "(":
+                p[0] = self.code_generator.enclose(p[2])
+            else:
+                p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
 
     def p_const(self, p):
         """const : INTEGERNUMBER
@@ -203,7 +216,10 @@ class Parser:
     def p_explist(self, p):
         """explist : exp
         | explist COMMA exp"""
-        print("p_explist")
+        if len(p) == 2:
+            p[0] = [p[1]]
+        else:
+            p[0] = [*p[1], p[3]]
 
     def p_empty(self, p):
         "empty :"
