@@ -157,7 +157,6 @@ class Parser:
 
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
-        | FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
         | IF LRB exp RRB stmt elseiflist %prec CONDITION
         | IF LRB exp RRB stmt elseiflist ELSE stmt
         | FOR LRB ID IN ID RRB stmt
@@ -168,6 +167,11 @@ class Parser:
             p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_for(self, p):
+        """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
+            """
+        p[0] = self.code_generator.for_(p[9], p[3], p[5], p[7])
 
     def p_stmt_vardec(self, p):
         """stmt : vardec

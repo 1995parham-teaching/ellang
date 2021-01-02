@@ -16,4 +16,9 @@ main() {
                 println(a);
                 a = a - 1;
         }
+
+        i : int;
+        for ( i = 10; i < 20; i = i + 1 ) {
+                println(i);
+        }
 }

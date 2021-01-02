@@ -65,6 +65,27 @@ class CodeGenerator:
 
         return p
 
+    def for_(self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC) -> TAC:
+        p = TAC()
+
+        l_start = self.new_label() if condition.code[0].label == "" else condition.code[0].label
+        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
+        l_condition = self.new_label()
+
+        p.code.extend(initiation.code)
+        condition.code[0].label = l_start
+        p.code.extend(condition.code)
+        p.code.append(QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result=""))
+        stmt.code[0].label = l_stmt
+        p.code.extend(stmt.code)
+        p.code.extend(step.code)
+        p.code.append(QuadRuple(operator="goto", arg_one=l_start, arg_two="", result=""))
+        p.code.append(QuadRuple(operator="if", arg_one=condition.place, arg_two="", result="", label=l_condition))
+        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
+
+        return p
+
+
     def scope_start(self):
         self.symtables.append(SymbolTable(parent=self.symtables[-1], type='scope'))
 
