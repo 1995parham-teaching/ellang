@@ -1,6 +1,6 @@
-from ellang.gen.symtable import SymbolTable
 import io
 from typing import List
+from ellang.gen.symtable import SymbolTable
 
 from .tac import TAC, LValue
 from .qr import QuadRuple
@@ -21,7 +21,7 @@ class CodeGenerator:
         self._label_count: int = 0
         self.output = io.StringIO()
 
-    def new_temp(self, var_type="double") -> str:
+    def new_temp(self, var_type="int") -> str:
         t = self.symtables[-1].new_temp(var_type)
         return self.symtables[-1].get_symbol_name(t)
 
@@ -217,7 +217,7 @@ class CodeGenerator:
     def assignment(self, id: LValue, expression: TAC) -> TAC:
         p = TAC()
         p.code.extend(expression.code)
-        name = self.symtables[-1].get_symbol_name(id.id)
+        name = self.symtables[-1].get_symbol_name(id.id, id.size)
         p.code.append(
             QuadRuple(
                 operator="=",
@@ -250,7 +250,7 @@ class CodeGenerator:
         """
         p = TAC()
         p.code.extend(id.code)
-        p.place = self.symtables[-1].get_symbol_name(id.id)
+        p.place = self.symtables[-1].get_symbol_name(id.id, id.size)
         return p
 
     def enclose(self, expression: TAC) -> TAC:

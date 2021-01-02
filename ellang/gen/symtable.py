@@ -1,9 +1,9 @@
 from __future__ import annotations
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 
 
 class SymbolTable:
-    '''
+    """
     Provides symbol table, please note that for handling functions
     you need more that one symbol table and the array of symbol tables
     are handled in CodeGenerator class.
@@ -18,11 +18,13 @@ class SymbolTable:
     | Symbol | Type |
     |:------:|:----:|
     | var_1  | int  |
-    '''
+    """
 
     scope_seq = 0
 
-    def __init__(self, parent: Optional[SymbolTable], type: str, name: str=""):
+    def __init__(
+        self, parent: Optional[SymbolTable], type: str, name: str = ""
+    ):
         self.symbols: Dict[str, Any] = {}
         self.header = {}
         self.meta: Dict[str, Dict[str, Any]] = {}
@@ -31,7 +33,7 @@ class SymbolTable:
         self.type = type
         self.name: str
         if name == "":
-            self.name = f'scp_{SymbolTable.scope_seq}'
+            self.name = f"scp_{SymbolTable.scope_seq}"
             SymbolTable.scope_seq += 1
         else:
             self.name = name
@@ -43,10 +45,10 @@ class SymbolTable:
             yield f"_T{seq}"
             seq += 1
 
-    def new_temp(self, var_type: str="double"):
-        '''
+    def new_temp(self, var_type: str = "double"):
+        """
         Create a new temporary variable and insert it into symbol table.
-        '''
+        """
         temp_id = next(self.temp_id_generator)
         self.symbols[temp_id] = var_type
         return temp_id
@@ -69,14 +71,14 @@ class SymbolTable:
 
     def get_parent_function(self):
         current = self
-        while current.type != 'function':
+        while current.type != "function":
             current = current.parent
         return current
 
     def get_symbol_type(self, symbol: str):
-        '''
+        """
         Find symbol type from symbol table hierarchy
-        '''
+        """
         current = self
         result = current.symbols.get(symbol, None)
         while result is None:
@@ -87,18 +89,13 @@ class SymbolTable:
             result = current.symbols.get(symbol, None)
         return result
 
-    def get_symbol_name(self, symbol):
-        '''
+    def get_symbol_name(self, symbol, dimensions: List[str] = None):
+        """
         Get fully qualified name for your given symbol
         if it exists in symbol table hierarchy.
-        '''
+        """
         if not isinstance(symbol, str):
             return symbol
-
-        # arrays
-        rest_of_bracket = ''
-        if '[' in symbol:
-            symbol, rest_of_bracket = symbol.split('[', maxsplit=1)
 
         current = self
         result = current.symbols.get(symbol, None)
@@ -108,9 +105,12 @@ class SymbolTable:
             else:
                 raise KeyError(symbol)
             result = current.symbols.get(symbol, None)
-        rest = ''
-        if rest_of_bracket != '':
-            rest += '[' + rest_of_bracket
+
+        rest = ""
+        if dimensions is not None and len(dimensions) > 0:
+            for d in dimensions:
+                rest += f"[{d}]"
+
         return current.generate_symbol_name(symbol) + rest
 
     def get_symbol_meta(self, symbol):
@@ -125,13 +125,13 @@ class SymbolTable:
         return result
 
     def generate_symbol_name(self, name):
-        '''
+        """
         Generate fully qualified name for your given name
         based on symbol table hierarchy.
-        '''
+        """
         current = self
         while current is not None:
             scope_name = current.name
-            name = scope_name + '_' + name
+            name = scope_name + "_" + name
             current = current.parent
         return name
