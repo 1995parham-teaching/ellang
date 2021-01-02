@@ -1,7 +1,7 @@
 import ply.yacc as yacc
 
 from ..lexer import Lexer
-from ..gen.tac import TAC
+from ..gen.tac import TAC, LValue
 from ..gen.codegenerator import CodeGenerator
 
 m = Lexer()
@@ -130,21 +130,20 @@ class Parser:
         """lvalue : ID
         | ID dimention"""
         if len(p) == 2:
-            p[0] = p[1]
+            p[0] = LValue(id=p[1])
         else:
-            p[0] = p[1]
+            p[0] = LValue(id=p[1])
             for d in p[2]:
-                p[0] += f"[{d}]"
+                p[0].size.append(d.get_value())
+                p[0].code.extend(d.code)
 
     def p_dimension(self, p):
         """dimention : LSB exp RSB
         | dimention LSB exp RSB"""
         if len(p) == 4:
-            c = self.code_generator.cast(p[2].get_value(), "int")
-            p[0] = [c]
+            p[0] = [p[2]]
         else:
-            c = self.code_generator.cast(p[3].get_value(), "int")
-            p[0] = [*p[1], c]
+            p[0] = [*p[1], p[3]]
 
     def p_case(self, p):
         """case : WHERE const COLON stmtlist"""

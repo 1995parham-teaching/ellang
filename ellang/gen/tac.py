@@ -1,6 +1,30 @@
 from typing import List
 from .qr import QuadRuple
 
+class LValue:
+    """
+    Left Value can be ID or ID with dimentions so we need a container to
+    store its dimentions besides the the expressions that evalutes the dimentions.
+    """
+
+    def __init__(
+        self, id: str = "", code: List[QuadRuple] = None, size: List[int] = None
+    ):
+        self.id = id
+        if code is None:
+            self.code = []
+        else:
+            self.code = code
+        if size is None:
+            self.size = []
+        else:
+            self.size = size
+
+    def get_value(self) -> str:
+        r = self.id
+        for d in self.size:
+            r += f"[{d}]"
+        return r
 
 class TAC:
     """

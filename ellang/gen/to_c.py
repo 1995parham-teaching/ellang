@@ -16,9 +16,11 @@ class ToC:
         output.write("#include <stdio.h>\n")
         output.write("#include <stdlib.h>\n")
         output.write("#include <setjmp.h>\n")
+        output.write("\n\n")
 
-        # variable declaration based on BFS on symbol tables
+        # variable declarations based on BFS on symbol tables
         # queue is the BFS queue
+        output.write("// variable declarations\n")
         queue = []
         queue.append(self.root_symtable)
         while bool(queue):
@@ -36,6 +38,7 @@ class ToC:
                         output.write(f'{value} {qn};\n')
                 elif isinstance(value, SymbolTable):
                     queue.append(value)
+        output.write("\n\n")
 
         # main
         output.write("int main(){\n")
