@@ -2,7 +2,7 @@ from ellang.gen.symtable import SymbolTable
 import io
 from typing import List
 
-from .tac import TAC
+from .tac import TAC, LValue
 from .qr import QuadRuple
 from .to_c import ToC
 
@@ -15,8 +15,9 @@ class CodeGenerator:
 
     def __init__(self):
         self.to_c: ToC
-        self.symtables: List[SymbolTable] = [SymbolTable(parent=None, type="scope", name="root")]
-        self._temp_count: int = 0
+        self.symtables: List[SymbolTable] = [
+            SymbolTable(parent=None, type="scope", name="root")
+        ]
         self._label_count: int = 0
         self.output = io.StringIO()
 
@@ -28,86 +29,180 @@ class CodeGenerator:
         self._label_count += 1
         return f"L_{self._label_count}"
 
-    def new_var(self, id: str, value: TAC, type: str) -> TAC:
+    def new_var(self, id: LValue, value: TAC, type: str) -> TAC:
+        """
+        define new variable in symbol table and also create the required codes.
+        """
         p = TAC()
-        p.code.extend(value.code)
-        self.symtables[-1].insert_variable(id, type)
-        p.code.append(
-                QuadRuple(operator="=", arg_one=value.get_value(), arg_two="", result=self.symtables[-1].get_symbol_name(id))
+
+        # it isn't an array
+        if len(id.size) == 0:
+            p.code.extend(value.code)
+            self.symtables[-1].insert_variable(id.id, type)
+            p.code.append(
+                QuadRuple(
+                    operator="=",
+                    arg_one=value.get_value(),
+                    arg_two="",
+                    result=self.symtables[-1].get_symbol_name(id.id),
                 )
+            )
+        # it is an array
+        else:
+            p.code.extend(id.code)
+            p.code.extend(value.code)
+            self.symtables[-1].insert_variable(id.id, type)
+            self.symtables[-1].insert_meta(id.id, "is_array", True)
+
+            size = f"{id.size[0]}"
+            for d in id.size[1:]:
+                size += f" * {d}"
+
+            p.code.append(
+                QuadRuple(
+                    operator="malloc",
+                    arg_one=size,
+                    arg_two="",
+                    result=self.symtables[-1].get_symbol_name(id.id),
+                )
+            )
+
         return p
 
-    def cast(self, value: str, type: str) -> str:
-        """
-        Cast the given value into the given type.
-        please consider that it allocates a temp variable.
-        """
-        var = f"_T{self._temp_count}"
-        self.output.write(f"{type} {var} = ({type}) {value};\n")
-        self._temp_count += 1
-        return var
-
-    def if_else(self, stmt_if: TAC,  stmt_else: TAC, condition: TAC) -> TAC:
+    def if_else(self, stmt_if: TAC, stmt_else: TAC, condition: TAC) -> TAC:
         p = TAC()
 
-        l_true = self.new_label() if stmt_if.code[0].label == "" else stmt_if.code[0].label
-        l_false = self.new_label() if stmt_else.code[0].label == "" else stmt_else.code[0].label
+        l_true = (
+            self.new_label()
+            if stmt_if.code[0].label == ""
+            else stmt_if.code[0].label
+        )
+        l_false = (
+            self.new_label()
+            if stmt_else.code[0].label == ""
+            else stmt_else.code[0].label
+        )
         l_noop = self.new_label()
 
         p.code.extend(condition.code)
-        p.code.append(QuadRuple(operator="if", arg_one=condition.place, arg_two="", result=""))
-        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
-        p.code.append(QuadRuple(operator="goto", arg_one=l_false, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(
+                operator="if", arg_one=condition.place, arg_two="", result=""
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_false, arg_two="", result="")
+        )
         stmt_if.code[0].label = l_true
         p.code.extend(stmt_if.code)
-        p.code.append(QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
+        )
         stmt_else.code[0].label = l_false
         p.code.extend(stmt_else.code)
-        p.code.append(QuadRuple(operator="", arg_one="", arg_two="", result="", label=l_noop))
+        p.code.append(
+            QuadRuple(
+                operator="", arg_one="", arg_two="", result="", label=l_noop
+            )
+        )
 
         return p
 
     def while_(self, stmt: TAC, expression: TAC) -> TAC:
         p = TAC()
 
-        l_start = self.new_label() if expression.code[0].label == "" else expression.code[0].label
-        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
+        l_start = (
+            self.new_label()
+            if expression.code[0].label == ""
+            else expression.code[0].label
+        )
+        l_stmt = (
+            self.new_label()
+            if stmt.code[0].label == ""
+            else stmt.code[0].label
+        )
         l_condition = self.new_label()
 
         expression.code[0].label = l_start
         p.code.extend(expression.code)
-        p.code.append(QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(
+                operator="goto", arg_one=l_condition, arg_two="", result=""
+            )
+        )
         stmt.code[0].label = l_stmt
         p.code.extend(stmt.code)
-        p.code.append(QuadRuple(operator="goto", arg_one=l_start, arg_two="", result=""))
-        p.code.append(QuadRuple(operator="if", arg_one=expression.place, arg_two="", result="", label=l_condition))
-        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_start, arg_two="", result="")
+        )
+        p.code.append(
+            QuadRuple(
+                operator="if",
+                arg_one=expression.place,
+                arg_two="",
+                result="",
+                label=l_condition,
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result="")
+        )
 
         return p
 
-    def for_(self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC) -> TAC:
+    def for_(
+        self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC
+    ) -> TAC:
         p = TAC()
 
-        l_start = self.new_label() if condition.code[0].label == "" else condition.code[0].label
-        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
+        l_start = (
+            self.new_label()
+            if condition.code[0].label == ""
+            else condition.code[0].label
+        )
+        l_stmt = (
+            self.new_label()
+            if stmt.code[0].label == ""
+            else stmt.code[0].label
+        )
         l_condition = self.new_label()
 
         p.code.extend(initiation.code)
         condition.code[0].label = l_start
         p.code.extend(condition.code)
-        p.code.append(QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(
+                operator="goto", arg_one=l_condition, arg_two="", result=""
+            )
+        )
         stmt.code[0].label = l_stmt
         p.code.extend(stmt.code)
         p.code.extend(step.code)
-        p.code.append(QuadRuple(operator="goto", arg_one=l_start, arg_two="", result=""))
-        p.code.append(QuadRuple(operator="if", arg_one=condition.place, arg_two="", result="", label=l_condition))
-        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_start, arg_two="", result="")
+        )
+        p.code.append(
+            QuadRuple(
+                operator="if",
+                arg_one=condition.place,
+                arg_two="",
+                result="",
+                label=l_condition,
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result="")
+        )
 
         return p
 
-
     def scope_start(self):
-        self.symtables.append(SymbolTable(parent=self.symtables[-1], type='scope'))
+        self.symtables.append(
+            SymbolTable(parent=self.symtables[-1], type="scope")
+        )
 
     def scope_end(self):
         s = self.symtables.pop()
@@ -119,27 +214,43 @@ class CodeGenerator:
             p.code.extend(stmt.code)
         return p
 
-    def assignment(self, id: str, expression: TAC) -> TAC:
+    def assignment(self, id: LValue, expression: TAC) -> TAC:
         p = TAC()
         p.code.extend(expression.code)
-        name = self.symtables[-1].get_symbol_name(id)
-        p.code.append(QuadRuple(operator="=", arg_one=expression.get_value(), arg_two="", result=name))
+        name = self.symtables[-1].get_symbol_name(id.id)
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one=expression.get_value(),
+                arg_two="",
+                result=name,
+            )
+        )
         p.place = name
         return p
 
-    def print_(self, id: str, newline:bool=False) -> TAC:
+    def print_(self, id: str, newline: bool = False) -> TAC:
         p = TAC()
         name = self.symtables[-1].get_symbol_name(id)
         type = self.symtables[-1].get_symbol_type(id)
-        p.code.append(QuadRuple(operator="println" if newline else "print", arg_one=name, arg_two=type, result=""))
+        p.code.append(
+            QuadRuple(
+                operator="println" if newline else "print",
+                arg_one=name,
+                arg_two=type,
+                result="",
+            )
+        )
         return p
 
-    def variable(self, id: str) -> TAC:
-        '''
+    def variable(self, id: LValue) -> TAC:
+        """
         Make a lvalue usable as an expression.
-        '''
+        If the lvalue as the array form we need to generate code also.
+        """
         p = TAC()
-        p.place = self.symtables[-1].get_symbol_name(id)
+        p.code.extend(id.code)
+        p.place = self.symtables[-1].get_symbol_name(id.id)
         return p
 
     def enclose(self, expression: TAC) -> TAC:

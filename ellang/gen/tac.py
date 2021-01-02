@@ -1,6 +1,7 @@
 from typing import List
 from .qr import QuadRuple
 
+
 class LValue:
     """
     Left Value can be ID or ID with dimentions so we need a container to
@@ -8,7 +9,10 @@ class LValue:
     """
 
     def __init__(
-        self, id: str = "", code: List[QuadRuple] = None, size: List[int] = None
+        self,
+        id: str = "",
+        code: List[QuadRuple] = None,
+        size: List[str] = None,
     ):
         self.id = id
         if code is None:
@@ -25,6 +29,7 @@ class LValue:
         for d in self.size:
             r += f"[{d}]"
         return r
+
 
 class TAC:
     """

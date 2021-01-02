@@ -37,7 +37,18 @@ class QuadRuple:
         if self.operator in ["-", "!"] and self.arg_two == "":
             return f"{self.result} = {self.operator}{self.arg_one};"
 
-        if self.operator in ["+", "-", "*", "/", "%", "==", "<=", ">=", ">", "<"]:
+        if self.operator in [
+            "+",
+            "-",
+            "*",
+            "/",
+            "%",
+            "==",
+            "<=",
+            ">=",
+            ">",
+            "<",
+        ]:
             return f"{self.result} = {self.arg_one} {self.operator} {self.arg_two};"
 
         if self.operator == "=":
@@ -45,6 +56,9 @@ class QuadRuple:
 
         if self.operator == "rand":
             return f"{self.result} = rand();"
+
+        if self.operator == "malloc":
+            return f"{self.result} = malloc({self.arg_one});"
 
         if self.operator == "print":
             if self.arg_two in ["float", "double"]:

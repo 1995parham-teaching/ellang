@@ -90,7 +90,9 @@ class Parser:
         """vardec : idlist COLON type SEMICOLON"""
         p[0] = TAC()
         for id in p[1]:
-            p[0].code.extend(self.code_generator.new_var(id.place, id, p[3]).code)
+            p[0].code.extend(
+                self.code_generator.new_var(id.place, id, p[3]).code
+            )
 
     def p_funcdec(self, p):
         """funcdec : FUNCTION ID LRB paramdecs RRB COLON type block
@@ -173,28 +175,23 @@ class Parser:
         pass
 
     def p_stmt_for(self, p):
-        """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt
-            """
+        """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt"""
         p[0] = self.code_generator.for_(p[9], p[3], p[5], p[7])
 
     def p_stmt_vardec(self, p):
-        """stmt : vardec
-        """
+        """stmt : vardec"""
         p[0] = p[1]
 
     def p_stmt_print(self, p):
-        """stmt : PRINT LRB ID RRB SEMICOLON
-        """
+        """stmt : PRINT LRB ID RRB SEMICOLON"""
         p[0] = self.code_generator.print_(p[3])
 
     def p_stmt_println(self, p):
-        """stmt : PRINTLN LRB ID RRB SEMICOLON
-        """
+        """stmt : PRINTLN LRB ID RRB SEMICOLON"""
         p[0] = self.code_generator.print_(p[3], True)
 
     def p_stmt_while(self, p):
-        """stmt : WHILE LRB exp RRB stmt
-        """
+        """stmt : WHILE LRB exp RRB stmt"""
         p[0] = self.code_generator.while_(p[5], p[3])
 
     def p_stmt_block(self, p):
@@ -241,8 +238,7 @@ class Parser:
                 p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
 
     def p_exp_value(self, p):
-        '''exp : lvalue
-        '''
+        """exp : lvalue"""
         p[0] = self.code_generator.variable(p[1])
 
     def p_const(self, p):

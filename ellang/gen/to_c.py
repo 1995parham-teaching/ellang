@@ -5,7 +5,9 @@ from .symtable import SymbolTable
 
 
 class ToC:
-    def __init__(self, quadruples: List[QuadRuple], root_symtable: SymbolTable):
+    def __init__(
+        self, quadruples: List[QuadRuple], root_symtable: SymbolTable
+    ):
         self.quadruples = quadruples
         self.root_symtable = root_symtable
 
@@ -31,11 +33,13 @@ class ToC:
                     qn = current_symtable.get_symbol_name(symbol)
 
                     # the variable is array or not
-                    if symbol in current_symtable.meta and \
-                            'size' in current_symtable.meta[symbol]:
-                        output.write(f"{value[:-1]} {qn}[{current_symtable.meta[symbol]['size']}]")
+                    if (
+                        symbol in current_symtable.meta
+                        and "is_array" in current_symtable.meta[symbol]
+                    ):
+                        output.write(f"{value}* {qn};\n")
                     else:
-                        output.write(f'{value} {qn};\n')
+                        output.write(f"{value} {qn};\n")
                 elif isinstance(value, SymbolTable):
                     queue.append(value)
         output.write("\n\n")
