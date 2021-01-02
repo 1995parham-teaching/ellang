@@ -37,8 +37,7 @@ class Parser:
         program.code.extend(dec.code)
         program.code.extend(block.code)
 
-        code = self.code_generator.intermediate_code_return(program)
-        print(code)
+        p[0] = self.code_generator.intermediate_code_return(program)
 
     # program → declist
 
