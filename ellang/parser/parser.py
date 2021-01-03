@@ -97,12 +97,25 @@ class Parser:
     def p_funcdec_start(self, p):
         """funcdec_start : FUNCTION ID"""
         print(f"fundec start {p[2]}")
+        self.code_generator.func_start(name=p[2])
         p[0] = p[2]
 
     def p_funcdec(self, p):
         """funcdec : funcdec_start LRB paramdecs RRB COLON type block
         | funcdec_start LRB paramdecs RRB block"""
         print(f"p_funcdec end with {p[1]}")
+
+        return_type = 'void'
+        block = p[5]
+        if len(p) == 8:
+            return_type = p[6]
+            block = p[7]
+        print(block)
+
+        p[0] = self.code_generator.func_end(
+                self.code_generator.statement_from_block(block),
+                return_type,
+                )
 
     def p_paramdecs(self, p):
         """paramdecs : paramdecslist
@@ -166,13 +179,17 @@ class Parser:
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
         | FOR LRB ID IN ID RRB stmt
-        | RETURN exp SEMICOLON
         | ON LRB exp RRB LCB cases RCB SEMICOLON
         """
         if len(p) == 3:
             p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_return(self, p):
+        """stmt : RETURN exp SEMICOLON"""
+        p[0] = TAC()
+        print("p_stmt_return")
 
     def p_stmt_if(self, p):
         """
@@ -238,8 +255,6 @@ class Parser:
         | exp LE exp
         | exp GE exp
         | LRB exp RRB
-        | ID LRB explist RRB
-        | ID LRB RRB
         | SUB exp %prec UMINUS
         | NOT exp"""
 
@@ -254,6 +269,12 @@ class Parser:
                 p[0] = self.code_generator.assignment(p[1], p[3])
             else:
                 p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
+
+    def p_exp_funcall(self, p):
+        """exp : ID LRB explist RRB
+        | ID LRB RRB
+        """
+        p[0] = TAC()
 
     def p_exp_value(self, p):
         """exp : lvalue"""

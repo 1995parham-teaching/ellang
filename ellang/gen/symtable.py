@@ -1,6 +1,11 @@
 from __future__ import annotations
+import enum
 from typing import Any, Dict, Optional, List
 
+
+class Type(enum.Enum):
+    FUNCTION = 'function'
+    SCOPE = 'scope'
 
 class SymbolTable:
     """
@@ -9,8 +14,8 @@ class SymbolTable:
     are handled in CodeGenerator class.
     each symbol table have following attributes:
         - symbols: symbols and their type
-        - type: the type of symbol table, for example function, scope, etc.
-        - header
+        - type: the type of symbol table: function, scope
+        - header: the meta information about symbol table itself, in case of function it has return_type
         - meta
         - parent
         - temp_id_generator

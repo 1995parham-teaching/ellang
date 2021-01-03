@@ -217,6 +217,23 @@ class CodeGenerator:
 
         return p
 
+    def func_start(self, name: str):
+        s = SymbolTable(self.symtables[-1], 'function', name)
+        self.symtables.append(s)
+
+    def func_end(self, stmt: TAC, return_type: str = 'void') -> TAC:
+        s = self.symtables[-1]
+        s.header['return_type'] = return_type
+        self.symtables.pop()
+        self.symtables[-1].insert_procedure(s)
+
+        p = TAC()
+
+        p.code.append(QuadRuple(operator="", arg_one="", arg_two="", result="", label=s.name))
+        p.code.extend(stmt.code)
+
+        return p
+
     def scope_start(self):
         self.symtables.append(
             SymbolTable(parent=self.symtables[-1], type="scope")
