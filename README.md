@@ -162,3 +162,4 @@ you shoould think of it as the name of a special marker in the precedence table.
 
 ## References
 - https://www.csd.uwo.ca/~mmorenom/CS447/Lectures/IntermediateCode.html/node4.html
+- https://www.csd.uwo.ca/~mmorenom/CS447/Lectures/IntermediateCode.html/node7.html
