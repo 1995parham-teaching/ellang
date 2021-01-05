@@ -11,14 +11,61 @@ class ToC:
         self.quadruples = quadruples
         self.root_symtable = root_symtable
 
-    def to_c(self):
-        output = io.StringIO()
-
-        # c includes
+    @staticmethod
+    def _includes(output: io.StringIO):
+        """
+        c includes
+        """
         output.write("#include <stdio.h>\n")
         output.write("#include <stdlib.h>\n")
         output.write("#include <setjmp.h>\n")
         output.write("\n\n")
+
+    @staticmethod
+    def replace_forward_labels(
+        quadruples: List[QuadRuple], to_replace: List[str], target: str
+    ):
+        """
+        Replace labels on forward jump, because this function is called with the new list of quadruples
+        so it doesn't contain the next instruction at the replacement phase.
+        In the code generation phase the backward labels are created without problem.
+        """
+        for qr in quadruples:
+            if qr.operator == "goto" and qr.arg_one in to_replace:
+                qr.arg_one = target
+
+    def _remove_unused_statements(self):
+        """
+        In the code generation phase there are some unused statements
+        that must be removed.
+        These statements are jump place holders and can be merged
+        with their next statements.
+        """
+        clean_quadruples: List[QuadRuple] = []
+        to_replace: List[str] = []
+
+        for qr in self.quadruples:
+            if qr.operator == "":
+                to_replace.append(qr.label)
+            else:
+                if len(to_replace) != 0:
+                    actual_label = (
+                        to_replace[0] if qr.label == "" else qr.label
+                    )
+                    qr.label = actual_label
+                    self.replace_forward_labels(
+                        clean_quadruples, to_replace, actual_label
+                    )
+                    to_replace = []
+                clean_quadruples.append(qr)
+        self.quadruples = clean_quadruples
+
+    def to_c(self):
+        output = io.StringIO()
+
+        self._remove_unused_statements()
+
+        self._includes(output)
 
         # variable declarations based on BFS on symbol tables
         # queue is the BFS queue

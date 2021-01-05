@@ -43,11 +43,6 @@ class QuadRuple:
             "*",
             "/",
             "%",
-            "==",
-            "<=",
-            ">=",
-            ">",
-            "<",
         ]:
             return f"{self.result} = {self.arg_one} {self.operator} {self.arg_two};"
 
@@ -76,4 +71,4 @@ class QuadRuple:
         if self.operator == "return":
             return "return 0;"
 
-        return ""
+        raise TypeError("invalid type of operation")

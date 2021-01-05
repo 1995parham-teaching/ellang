@@ -105,7 +105,7 @@ class Parser:
         | funcdec_start LRB paramdecs RRB block"""
         print(f"p_funcdec end with {p[1]}")
 
-        return_type = 'void'
+        return_type = "void"
         block = p[5]
         if len(p) == 8:
             return_type = p[6]
@@ -113,9 +113,9 @@ class Parser:
         print(block)
 
         p[0] = self.code_generator.func_end(
-                self.code_generator.statement_from_block(block),
-                return_type,
-                )
+            self.code_generator.statement_from_block(block),
+            return_type,
+        )
 
     def p_paramdecs(self, p):
         """paramdecs : paramdecslist
@@ -248,12 +248,6 @@ class Parser:
         | exp MUL exp
         | exp DIV exp
         | exp MOD exp
-        | exp GT exp
-        | exp LT exp
-        | exp NE exp
-        | exp EQ exp
-        | exp LE exp
-        | exp GE exp
         | LRB exp RRB
         | SUB exp %prec UMINUS
         | NOT exp"""
@@ -269,6 +263,16 @@ class Parser:
                 p[0] = self.code_generator.assignment(p[1], p[3])
             else:
                 p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
+
+    def p_exp_relative(self, p):
+        """exp : exp GT exp
+        | exp LT exp
+        | exp NE exp
+        | exp EQ exp
+        | exp LE exp
+        | exp GE exp
+        """
+        p[0] = self.code_generator.relative(p[1], p[2], p[3])
 
     def p_exp_funcall(self, p):
         """exp : ID LRB explist RRB

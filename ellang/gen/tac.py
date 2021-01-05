@@ -4,8 +4,9 @@ from .qr import QuadRuple
 
 class LValue:
     """
-    Left Value can be ID or ID with dimentions so we need a container to
-    store its dimentions besides the the expressions that evalutes the dimentions.
+    Left Value can be ID or ID with dimensions so we need a container to
+    store its dimensions besides the the expressions that
+    evalutes the dimentions.
     """
 
     def __init__(
@@ -25,10 +26,14 @@ class LValue:
             self.size = size
 
     def get_value(self) -> str:
-        r = self.id
-        for d in self.size:
-            r += f"[{d}]"
-        return r
+        """
+        return the value of lvalue.
+        this function also considers the dimnensions.
+        """
+        result = self.id
+        for dimension in self.size:
+            result += f"[{dimension}]"
+        return result
 
 
 class TAC:
