@@ -62,11 +62,15 @@ class Parser:
         | funcdec"""
         p[0] = p[1]
 
-    def p_type(self, p):
+    @staticmethod
+    def p_type(p):
         """type : INTEGER
         | FLOAT
         | BOOLEAN"""
-        p[0] = p[1]
+        if p[1] == "int" or p[1] == "bool":
+            p[0] = "int"
+        else:
+            p[0] = "double"
 
     @staticmethod
     def p_iddec(p):
@@ -169,22 +173,31 @@ class Parser:
 
     def p_case(self, p):
         """case : WHERE const COLON stmtlist"""
-        print("p_case")
+        p[0] = Elseif(
+            condition=p[2], stmt=self.code_generator.statement_from_block(p[4])
+        )
 
-    def p_cases(self, p):
+    @staticmethod
+    def p_cases(p):
         """cases : cases case
         | empty"""
-        print("p_cases")
+        if len(p) == 3:
+            p[0] = [*p[1], p[2]]
+        else:
+            p[0] = []
 
     def p_stmt(self, p):
         """stmt : exp SEMICOLON
         | FOR LRB ID IN ID RRB stmt
-        | ON LRB exp RRB LCB cases RCB SEMICOLON
         """
         if len(p) == 3:
             p[0] = p[1]
 
         print("p_stmt")
+
+    def p_stmt_case(self, p):
+        """stmt : ON LRB exp RRB LCB cases RCB SEMICOLON"""
+        p[0] = self.code_generator.where_on(p[3], p[6])
 
     def p_stmt_return(self, p):
         """stmt : RETURN exp SEMICOLON"""

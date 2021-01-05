@@ -2,7 +2,7 @@ import io
 from typing import List, Optional
 from ellang.gen.symtable import SymbolTable
 
-from .tac import TAC, LValue
+from .tac import Elseif, TAC, LValue
 from .qr import QuadRuple
 from .to_c import ToC
 
@@ -280,6 +280,57 @@ class CodeGenerator:
                 result="",
             )
         )
+        return p
+
+    def where_on(self, on: TAC, cases: List[Elseif]) -> TAC:
+        p = TAC()
+
+        p.code.extend(on.code)
+
+        l_noop = self.new_label()
+
+        for case in cases:
+            # please note that in the grammer conditions only contain constant so there is no code
+            p.code.append(
+                QuadRuple(
+                    operator="if",
+                    arg_one=f"{on.get_value()} == {case.condition.get_value()}",
+                    arg_two="",
+                    result="",
+                )
+            )
+
+            if len(case.stmt.code) == 0:
+                case.stmt.code.append(
+                    QuadRuple(operator="", arg_one="", arg_two="", result="")
+                )
+            l_case = (
+                self.new_label()
+                if case.stmt.code[0].label == ""
+                else case.stmt.code[0].label
+            )
+            case.stmt.code[0].label = l_case
+
+            p.code.append(
+                QuadRuple(
+                    operator="goto", arg_one=l_case, arg_two="", result=""
+                )
+            )
+
+        for case in cases:
+            p.code.extend(case.stmt.code)
+            p.code.append(
+                QuadRuple(
+                    operator="goto", arg_one=l_noop, arg_two="", result=""
+                )
+            )
+
+        p.code.append(
+            QuadRuple(
+                operator="", arg_one="", arg_two="", result="", label=l_noop
+            )
+        )
+
         return p
 
     def variable(self, id: LValue) -> TAC:
