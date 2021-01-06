@@ -1,4 +1,5 @@
 import io
+import pathlib
 from typing import List
 from .qr import QuadRuple
 from .symtable import SymbolTable
@@ -10,6 +11,25 @@ class ToC:
     ):
         self.quadruples = quadruples
         self.root_symtable = root_symtable
+
+    @staticmethod
+    def _stack(output: io.StringIO):
+        """
+        includes the stack implementation for function calling.
+        please note that in the real assembly you have access to stack
+        but here we need to implement it by hand.
+        """
+
+        output.write("// ***************************************** \n")
+        output.write("// stack implementation for function calling\n")
+        output.write("\n\n")
+
+        path = pathlib.Path(__file__).parent / "resources/stack.c"
+        with path.open() as stack_file:
+            output.write(stack_file.read())
+
+        output.write("\n\n")
+        output.write("// ***************************************** \n")
 
     @staticmethod
     def _includes(output: io.StringIO):
@@ -66,6 +86,8 @@ class ToC:
         self._remove_unused_statements()
 
         self._includes(output)
+
+        self._stack(output)
 
         # variable declarations based on BFS on symbol tables
         # queue is the BFS queue
