@@ -2,6 +2,7 @@ import ply.yacc as yacc
 
 from ..lexer import Lexer
 from ..gen.tac import Elseif, Param, TAC, LValue
+from ..gen.qr import QuadRuple
 from ..gen.codegenerator import CodeGenerator
 
 m = Lexer()
@@ -31,13 +32,26 @@ class Parser:
     def p_program(self, p):
         "program : declist MAIN LRB RRB block"
         block = self.code_generator.statement_from_block(p[5])
-        dec = self.code_generator.statement_from_block(p[1])
+
+        # we add dynamic property to distinguish variables from functions
+        vardecs = []
+        funcdecs = []
+        for dec in p[1]:
+            if dec.dec_type == "func":
+                funcdecs.append(dec)
+            else:
+                vardecs.append(dec)
+
+        vardec = self.code_generator.statement_from_block(vardecs)
+        funcdec = self.code_generator.statement_from_block(funcdecs)
 
         program = TAC()
-        program.code.extend(dec.code)
+        program.code.extend(vardec.code)
         program.code.extend(block.code)
+        program.code.append(QuadRuple("return", "", "", ""))
+        program.code.extend(funcdec.code)
 
-        p[0] = self.code_generator.intermediate_code_return(program)
+        p[0] = self.code_generator.intermediate_code(program)
 
     # program → declist
 
@@ -57,10 +71,16 @@ class Parser:
             p[0] = [*p[1], p[2]]
 
     @staticmethod
-    def p_dec(p):
-        """dec : vardec
-        | funcdec"""
+    def p_dec_vardec(p):
+        """dec : vardec"""
         p[0] = p[1]
+        p[0].dec_type = "var"
+
+    @staticmethod
+    def p_dec_fundec(p):
+        """dec : funcdec"""
+        p[0] = p[1]
+        p[0].dec_type = "func"
 
     @staticmethod
     def p_type(p):

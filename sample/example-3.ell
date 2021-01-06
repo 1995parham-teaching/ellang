@@ -1,0 +1,11 @@
+fun gen_10(): int
+{
+        return 10;
+}
+
+main()
+{
+        a: int;
+        a = gen_10();
+        println(a);
+}

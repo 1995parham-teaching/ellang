@@ -226,6 +226,9 @@ class CodeGenerator:
         # check here to have more information about setjmp and longjmp
         # https://www.tutorialspoint.com/c_standard_library/c_macro_setjmp.htm
 
+        for param in params:
+            self.new_var(LValue(param.id), TAC("0"), param.type)
+
         s = self.symtables[-1]
         s.header["return_type"] = return_type
         self.symtables.pop()
@@ -350,11 +353,18 @@ class CodeGenerator:
     def return_(self, exp: TAC) -> TAC:
         p = TAC()
 
+        t = self.new_temp()
+
         p.code.extend(exp.code)
         p.code.append(
             QuadRuple(
+                operator="=", arg_one=exp.get_value(), arg_two="", result=t
+            )
+        )
+        p.code.append(
+            QuadRuple(
                 operator="push",
-                arg_one=exp.get_value(),
+                arg_one=t,
                 arg_two="int",  # TODO: get the value type from symbol table
                 result="",
             )
@@ -573,11 +583,10 @@ class CodeGenerator:
 
         return p
 
-    def intermediate_code_return(self, program: TAC) -> str:
+    def intermediate_code(self, program: TAC) -> str:
         """
         Close the main in generated code
         """
-        program.code.append(QuadRuple("return", "", "", ""))
         self.to_c = ToC(program.code, self.symtables[0])
         return self.to_c.to_c()
 
