@@ -71,7 +71,7 @@ class SymbolTable:
     def insert_scope(self, scope_table: SymbolTable):
         self.symbols[scope_table.name] = scope_table
 
-    def insert_procedure(self, proc_table):
+    def insert_procedure(self, proc_table: SymbolTable):
         proc_id = proc_table.name
         self.symbols[proc_id] = proc_table
 
