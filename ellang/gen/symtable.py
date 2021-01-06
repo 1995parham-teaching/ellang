@@ -76,9 +76,16 @@ class SymbolTable:
         self.symbols[proc_id] = proc_table
 
     def get_parent_function(self):
+        """
+        Return the first parent symbol table that has the function type.
+        This useful when function calls itself.
+        """
         current = self
         while current.type != "function":
-            current = current.parent
+            if current.parent is not None:
+                current = current.parent
+            else:
+                break
         return current
 
     def get_symbol_type(self, symbol: str):

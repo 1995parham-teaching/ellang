@@ -101,23 +101,21 @@ class Parser:
 
     def p_funcdec_start(self, p):
         """funcdec_start : FUNCTION ID"""
-        print(f"fundec start {p[2]}")
         self.code_generator.func_start(name=p[2])
         p[0] = p[2]
 
     def p_funcdec(self, p):
         """funcdec : funcdec_start LRB paramdecs RRB COLON type block
         | funcdec_start LRB paramdecs RRB block"""
-        print(f"p_funcdec end with {p[1]}")
-
         return_type = "void"
         block = p[5]
+        params = p[3]
         if len(p) == 8:
             return_type = p[6]
             block = p[7]
-        print(block)
 
         p[0] = self.code_generator.func_end(
+            params,
             self.code_generator.statement_from_block(block),
             return_type,
         )
@@ -219,8 +217,7 @@ class Parser:
 
     def p_stmt_return(self, p):
         """stmt : RETURN exp SEMICOLON"""
-        p[0] = TAC()
-        print("p_stmt_return")
+        p[0] = self.code_generator.return_(p[2])
 
     def p_stmt_if(self, p):
         """
@@ -240,7 +237,8 @@ class Parser:
         """stmt : FOR LRB exp SEMICOLON exp SEMICOLON exp RRB stmt"""
         p[0] = self.code_generator.for_(p[9], p[3], p[5], p[7])
 
-    def p_stmt_vardec(self, p):
+    @staticmethod
+    def p_stmt_vardec(p):
         """stmt : vardec"""
         p[0] = p[1]
 
@@ -309,7 +307,11 @@ class Parser:
         """exp : ID LRB explist RRB
         | ID LRB RRB
         """
-        p[0] = TAC()
+        if len(p) == 4:
+            args = []
+        else:
+            args = p[3]
+        p[0] = self.code_generator.func_call(p[1], args)
 
     def p_exp_value(self, p):
         """exp : lvalue"""

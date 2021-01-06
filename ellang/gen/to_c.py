@@ -116,6 +116,14 @@ class ToC:
         # main
         output.write("int main(){\n")
 
+        # create main stack with the added stack codes
+        output.write(
+            "\t// main stack instance that is used for calling functions\n"
+        )
+        output.write("\tstruct stack *ell_stack;\n")
+        output.write("\tell_stack = stack_create();\n")
+        output.write("\n\n")
+
         # QuadRuples to code
         for qr in self.quadruples:
             output.write("\t" + qr.to_c() + "\n")

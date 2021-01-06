@@ -2,7 +2,7 @@ import io
 from typing import List, Optional
 from ellang.gen.symtable import SymbolTable
 
-from .tac import Elseif, TAC, LValue
+from .tac import Elseif, TAC, LValue, Param
 from .qr import QuadRuple
 from .to_c import ToC
 
@@ -220,7 +220,12 @@ class CodeGenerator:
         s = SymbolTable(self.symtables[-1], "function", name)
         self.symtables.append(s)
 
-    def func_end(self, stmt: TAC, return_type: str = "void") -> TAC:
+    def func_end(
+        self, params: List[Param], stmt: TAC, return_type: str = "void"
+    ) -> TAC:
+        # check here to have more information about setjmp and longjmp
+        # https://www.tutorialspoint.com/c_standard_library/c_macro_setjmp.htm
+
         s = self.symtables[-1]
         s.header["return_type"] = return_type
         self.symtables.pop()
@@ -228,12 +233,132 @@ class CodeGenerator:
 
         p = TAC()
 
+        label = s.name
+
+        # the jump environment is above the parameters in stack
+        # this will be used to getting back
+        return_env = self.new_temp("jmp_buf")
         p.code.append(
             QuadRuple(
-                operator="", arg_one="", arg_two="", result="", label=s.name
+                operator="pop",
+                arg_one="jmp_buf",
+                arg_two="",
+                result=return_env,
             )
         )
+
+        for param in params:
+            p.code.append(
+                QuadRuple(
+                    operator="pop",
+                    arg_one=param.type,
+                    arg_two="",
+                    result=param.id,
+                )
+            )
+
         p.code.extend(stmt.code)
+
+        p.code.append(
+            QuadRuple(
+                operator="longjmp",
+                arg_one=return_env,
+                arg_two="1378",
+                result="",
+            )
+        )
+
+        p.code[0].label = label
+
+        return p
+
+    def func_call(self, name: str, args: List[TAC]) -> TAC:
+        # find the function symbol table in following cases:
+        # recursive call
+        # normal call
+        s = self.symtables[-1].get_parent_function()
+        if s.name != name:
+            s = self.symtables[0].symbols[name]
+
+        p = TAC()
+        p.place = self.new_temp()
+
+        for arg in args:
+            p.code.extend(arg.code)
+            p.code.append(
+                QuadRuple(
+                    operator="push",
+                    arg_one=arg.get_value(),
+                    arg_two="int",  # TODO: get the value type from symbol table
+                    result="",
+                )
+            )
+
+        # here if we want to jump then the result of setjmp is not equal to 1378
+        # so we need to setup the way for jump and because there isn't any {  }
+        # in the generated code we use the same ifs multiple times.
+        t1 = self.new_temp("int")
+        t2 = self.new_temp("jmp_buf")
+        p.code.append(
+            QuadRuple(
+                operator="setjmp",
+                arg_one=t2,
+                arg_two="",
+                result=t1,
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="if",
+                arg_one=f"{t1} != 1378",
+                arg_two="",
+                result="",
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="push",
+                arg_one=t2,
+                arg_two="jmp_buf",
+                result="",
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="if",
+                arg_one=f"{t1} != 1378",
+                arg_two="",
+                result="",
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=name, arg_two="", result="")
+        )
+
+        if s.header["return_type"] != "void":
+            p.code.append(
+                QuadRuple(
+                    operator="pop",
+                    arg_one=s.header["return_type"],
+                    arg_two="",
+                    result=p.place,
+                )
+            )
+
+        return p
+
+    def return_(self, exp: TAC) -> TAC:
+        p = TAC()
+
+        p.code.extend(exp.code)
+        p.code.append(
+            QuadRuple(
+                operator="push",
+                arg_one=exp.get_value(),
+                arg_two="int",  # TODO: get the value type from symbol table
+                result="",
+            )
+        )
 
         return p
 
