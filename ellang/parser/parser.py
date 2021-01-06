@@ -1,7 +1,7 @@
 import ply.yacc as yacc
 
 from ..lexer import Lexer
-from ..gen.tac import Elseif, TAC, LValue
+from ..gen.tac import Elseif, Param, TAC, LValue
 from ..gen.codegenerator import CodeGenerator
 
 m = Lexer()
@@ -122,20 +122,32 @@ class Parser:
             return_type,
         )
 
-    def p_paramdecs(self, p):
+    @staticmethod
+    def p_paramdecs(p):
         """paramdecs : paramdecslist
         | empty"""
-        print("p_paramdecs")
+        if p[1] is not None:
+            p[0] = p[1]
+        else:
+            p[0] = []
 
-    def p_paramdecslist(self, p):
+    @staticmethod
+    def p_paramdecslist(p):
         """paramdecslist : paramdec
         | paramdecslist COMMA paramdec"""
-        print("p_paramdecslist")
+        if len(p) == 2:
+            p[0] = [p[1]]
+        else:
+            p[0] = [*p[1], p[3]]
 
-    def p_paramdec(self, p):
+    @staticmethod
+    def p_paramdec(p):
         """paramdec : ID COLON type
         | ID LSB RSB COLON type"""
-        print("p_paramdec")
+        if len(p) == 4:
+            p[0] = Param(id=p[1], type=p[3])
+        else:
+            p[0] = Param(id=p[1], type=f"{p[5]}*")
 
     @staticmethod
     def p_block(p):

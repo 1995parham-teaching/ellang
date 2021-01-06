@@ -99,6 +99,8 @@ class SymbolTable:
         """
         Get fully qualified name for your given symbol
         if it exists in symbol table hierarchy.
+        Please note that the fully qualified names
+        are only for variables and not functions.
         """
         if not isinstance(symbol, str):
             return symbol

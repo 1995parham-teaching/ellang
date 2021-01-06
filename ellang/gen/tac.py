@@ -1,5 +1,16 @@
+import dataclasses
 from typing import List
 from .qr import QuadRuple
+
+
+@dataclasses.dataclass
+class Param:
+    """
+    Param stores function parameters in the parser.
+    """
+
+    id: str
+    type: str
 
 
 class LValue:
