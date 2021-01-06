@@ -67,6 +67,7 @@ class Parser:
         """type : INTEGER
         | FLOAT
         | BOOLEAN"""
+        # convert the types into c compatible types
         if p[1] == "int" or p[1] == "bool":
             p[0] = "int"
         else:
@@ -157,10 +158,15 @@ class Parser:
         if len(p) == 2:
             p[0] = LValue(id=p[1])
         else:
+            if len(p[2]) > 1:
+                raise ValueError(
+                    "ellang doesn't support multi dimentional arrays"
+                )
             p[0] = LValue(id=p[1])
-            for d in p[2]:
-                p[0].size.append(d.get_value())
-                p[0].code.extend(d.code)
+
+            d = p[2][0]
+            p[0].size = d.get_value()
+            p[0].code.extend(d.code)
 
     @staticmethod
     def p_dimension(p):

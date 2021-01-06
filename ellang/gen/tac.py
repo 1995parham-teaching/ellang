@@ -13,17 +13,14 @@ class LValue:
         self,
         id: str = "",
         code: List[QuadRuple] = None,
-        size: List[str] = None,
+        size: str = "",
     ):
         self.id = id
         if code is None:
             self.code = []
         else:
             self.code = code
-        if size is None:
-            self.size = []
-        else:
-            self.size = size
+        self.size = size
 
     def get_value(self) -> str:
         """
@@ -31,8 +28,8 @@ class LValue:
         this function also considers the dimnensions.
         """
         result = self.id
-        for dimension in self.size:
-            result += f"[{dimension}]"
+        if self.size != "":
+            result += f"[{self.size}]"
         return result
 
 

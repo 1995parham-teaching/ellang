@@ -4,8 +4,9 @@ from typing import Any, Dict, Optional, List
 
 
 class Type(enum.Enum):
-    FUNCTION = 'function'
-    SCOPE = 'scope'
+    FUNCTION = "function"
+    SCOPE = "scope"
+
 
 class SymbolTable:
     """
@@ -16,7 +17,7 @@ class SymbolTable:
         - symbols: symbols and their type
         - type: the type of symbol table: function, scope
         - header: the meta information about symbol table itself, in case of function it has return_type
-        - meta
+        - meta: the meta inforamtion about symbol, in case of arrays it has size and is_array
         - parent
         - temp_id_generator
 
@@ -94,7 +95,7 @@ class SymbolTable:
             result = current.symbols.get(symbol, None)
         return result
 
-    def get_symbol_name(self, symbol, dimensions: List[str] = None):
+    def get_symbol_name(self, symbol, dimension: str = ""):
         """
         Get fully qualified name for your given symbol
         if it exists in symbol table hierarchy.
@@ -112,9 +113,8 @@ class SymbolTable:
             result = current.symbols.get(symbol, None)
 
         rest = ""
-        if dimensions is not None and len(dimensions) > 0:
-            for d in dimensions:
-                rest += f"[{d}]"
+        if dimension != "":
+            rest += f"[{dimension}]"
 
         return current.generate_symbol_name(symbol) + rest
 

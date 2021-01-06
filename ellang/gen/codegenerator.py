@@ -36,7 +36,7 @@ class CodeGenerator:
         p = TAC()
 
         # it isn't an array
-        if len(id.size) == 0:
+        if id.size == "":
             p.code.extend(value.code)
             self.symtables[-1].insert_variable(id.id, type)
             p.code.append(
@@ -53,10 +53,9 @@ class CodeGenerator:
             p.code.extend(value.code)
             self.symtables[-1].insert_variable(id.id, type)
             self.symtables[-1].insert_meta(id.id, "is_array", True)
+            self.symtables[-1].insert_meta(id.id, "size", id.size)
 
-            size = f"{id.size[0]}"
-            for d in id.size[1:]:
-                size += f" * {d}"
+            size = f"{id.size} * sizeof({type})"
 
             p.code.append(
                 QuadRuple(
