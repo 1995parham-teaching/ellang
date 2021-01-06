@@ -60,19 +60,3 @@ void stack_pop(struct stack *stack, void *sink, size_t type_size)
 
 	free(old_node);
 }
-
-void stack_seek(struct stack *stack, int location, void *sink, size_t type_size)
-{
-	struct node *current;
-	int i;
-
-	/* seek and find :) */
-	current = stack->top;
-	for (i = 0; i < location && current->next; i++)
-		current = current->next;
-
-	/* Write data into sink */
-	if (sink) {
-		memcpy(sink, current->data, type_size);
-	}
-}
