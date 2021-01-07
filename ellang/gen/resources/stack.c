@@ -1,62 +1,59 @@
 #include <stdlib.h>
 #include <string.h>
 
+const size_t segment_size = 10 * 1024;
+
 // node of the linked list that is used in stack.
 struct node {
-        void *data;
-        struct node *next;
+  void *data;
+  struct node *next;
 };
 
 struct stack {
-        struct node *top;
+  struct node *top;
+
+  // stack segment with segment_size (10KB)
+  char segment[segment_size];
+  // stack pointer
+  size_t sp;
 };
 
-// stack_create creates a new stack and set its top to NULL.
-struct stack *stack_create(void)
+// stack_create creates a new stack and set its top to 0.
+struct stack stack_create(void)
 {
-	struct stack *ret;
+  struct stack st = { .sp = 0, .segment = {0} };
 
-	ret = malloc(sizeof(struct stack));
-	ret->top = NULL;
-
-	return ret;
+  return st;
 }
 
-// stack_push pushes the given data into the stack and extends its linked list.
+// stack_push pushes the given data into the stack and change its top,
+// please note that the stack segment is limited.
 // it copies the given data to it needs to have the size of the data.
 void stack_push(struct stack *stack, const void *source, size_t type_size)
 {
-	struct node *new_node;
+  if (stack->sp + type_size > segment_size) {
+    return;
+  }
 
-  // create a new linked list node
-	new_node = malloc(sizeof(struct node));
-	new_node->data = malloc(type_size);
-	new_node->next = NULL;
-
-  // copy data from source
-	memcpy(new_node->data, source, type_size);
-
-  // push the copied data into the stack
-	new_node->next = stack->top;
-	stack->top = new_node;
+  // copy data from source to stack
+  int i;
+  for (i = 0; i < type_size; i++) {
+    stack->segment[stack->sp] = ((const char *) source)[i];
+    stack->sp++;
+  }
 }
 
-// stack_pop pops data from the top of the stack. it also removes the node from the linked list.
-// to prevent any leaks it frees the linked list node and fill the user given memory so you need
+// stack_pop pops data from the top of the stack.
+// to prevent any leaks it fills the user given memory so you need
 // to allocate the memory before calling this function.
-// if you pass NULL to this function it only removes the top node.
 void stack_pop(struct stack *stack, void *sink, size_t type_size)
 {
-	struct node *old_node;
+  stack->sp = stack->sp - type_size;
 
-	// pop old node from top of given stack
-	old_node = stack->top;
-	stack->top = stack->top->next;
+  // copy data from stack to sink
+  int i;
+  for (i = 0; i < type_size; i++) {
+    ((char *) sink)[i] = stack->segment[stack->sp + i]
+  }
 
-	// write data into sink if it exists
-	if (sink) {
-		memcpy(sink, old_node->data, type_size);
-	}
-
-	free(old_node);
 }
