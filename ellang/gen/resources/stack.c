@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const size_t segment_size = 10 * 1024;
+#define segment_size 10 * 1024
 
 // node of the linked list that is used in stack.
 struct node {
@@ -53,7 +53,7 @@ void stack_pop(struct stack *stack, void *sink, size_t type_size)
   // copy data from stack to sink
   int i;
   for (i = 0; i < type_size; i++) {
-    ((char *) sink)[i] = stack->segment[stack->sp + i]
+    ((char *) sink)[i] = stack->segment[stack->sp + i];
   }
 
 }
