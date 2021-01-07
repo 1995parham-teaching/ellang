@@ -69,13 +69,13 @@ class QuadRuple:
             return f'printf("%d\\n", {self.arg_one});'
 
         if self.operator == "push":
-            return f"stack_push(ell_stack, &{self.arg_one}, sizeof({self.arg_two}));"
+            return f"stack_push(&ell_stack, &{self.arg_one}, sizeof({self.arg_two}));"
 
         if self.operator == "pop":
             if self.result != "":
-                return f"stack_pop(ell_stack, &{self.result}, sizeof({self.arg_one}));"
+                return f"stack_pop(&ell_stack, &{self.result}, sizeof({self.arg_one}));"
             else:
-                return "stack_pop(ell_stack, NULL, 0);"
+                return f"stack_pop(&ell_stack, NULL, sizeof({self.arg_one}));"
 
         if self.operator == "setjmp":
             return f"{self.result} = setjmp({self.arg_one});"

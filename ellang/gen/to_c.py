@@ -120,7 +120,7 @@ class ToC:
         output.write(
             "\t// main stack instance that is used for calling functions\n"
         )
-        output.write("\tstruct stack *ell_stack;\n")
+        output.write("\tstruct stack ell_stack;\n")
         output.write("\tell_stack = stack_create();\n")
         output.write("\n\n")
 
