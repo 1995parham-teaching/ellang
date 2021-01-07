@@ -53,7 +53,12 @@ class QuadRuple:
             return f"{self.result} = rand();"
 
         if self.operator == "malloc":
-            return f"{self.result} = malloc({self.arg_one});"
+            return f"{self.result} = define(&ell_arrays, {self.arg_one});"
+
+        if self.operator == "len":
+            return (
+                f"{self.result} = len({self.arg_one}, sizeof({self.arg_two}));"
+            )
 
         if self.operator == "memset":
             pass

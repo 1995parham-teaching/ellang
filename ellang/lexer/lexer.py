@@ -10,6 +10,7 @@ class Lexer:
         "print": "PRINT",
         "println": "PRINTLN",
         "return": "RETURN",
+        "len": "LEN",
         "main": "MAIN",
         "if": "IF",
         "else": "ELSE",

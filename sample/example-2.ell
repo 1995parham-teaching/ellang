@@ -6,4 +6,6 @@ main() {
 
         c = a[0] : int;
         println(c);
+        d = len(a) : int;
+        println(d);
 }

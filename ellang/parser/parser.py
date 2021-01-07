@@ -278,7 +278,8 @@ class Parser:
         """stmt : block"""
         p[0] = self.code_generator.statement_from_block(p[1])
 
-    def p_elseiflist(self, p):
+    @staticmethod
+    def p_elseiflist(p):
         """elseiflist : empty
         | elseiflist ELSEIF LRB exp RRB stmt"""
         if len(p) == 2:
@@ -323,6 +324,10 @@ class Parser:
         """
         p[0] = self.code_generator.relative(p[1], p[2], p[3])
 
+    def p_exp_len(self, p):
+        """exp : LEN LRB lvalue RRB"""
+        p[0] = self.code_generator.len_(p[3])
+
     def p_exp_funcall(self, p):
         """exp : ID LRB explist RRB
         | ID LRB RRB
@@ -337,7 +342,8 @@ class Parser:
         """exp : lvalue"""
         p[0] = self.code_generator.variable(p[1])
 
-    def p_const(self, p):
+    @staticmethod
+    def p_const(p):
         """const : INTEGERNUMBER
         | FLOATNUMBER
         | TRUE
@@ -350,7 +356,8 @@ class Parser:
             p[1] = 0
         p[0].value = str(p[1])
 
-    def p_explist(self, p):
+    @staticmethod
+    def p_explist(p):
         """explist : exp
         | explist COMMA exp"""
         if len(p) == 2:

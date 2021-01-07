@@ -590,6 +590,20 @@ class CodeGenerator:
         self.to_c = ToC(program.code, self.symtables[0])
         return self.to_c.to_c()
 
+    def len_(self, arr: LValue) -> TAC:
+        p = TAC()
+
+        id = self.symtables[-1].get_symbol_name(arr.id, arr.size)
+        type = self.symtables[-1].get_symbol_type(arr.id)
+
+        p.place = self.new_temp()
+        p.code.extend(arr.code)
+        p.code.append(
+            QuadRuple(operator="len", arg_one=id, arg_two=type, result=p.place)
+        )
+
+        return p
+
     def not_(self, operator: str, arg: TAC) -> TAC:
         """
         Generate not/negative code based on given parser expression.

@@ -25,8 +25,28 @@ class ToC:
         output.write("\n\n")
 
         path = pathlib.Path(__file__).parent / "resources/stack.c"
-        with path.open() as stack_file:
-            output.write(stack_file.read())
+        with path.open() as file:
+            output.write(file.read())
+
+        output.write("\n\n")
+        output.write("// ***************************************** \n")
+
+    @staticmethod
+    def _arrays(output: io.StringIO):
+        """
+        includes the arrays implementation for function calling.
+        in the real world languages are using the heap from the operating system
+        but in the world of AUT Compiler Course we need to implement it on the
+        imaginary segment.
+        """
+
+        output.write("// ***************************************** \n")
+        output.write("// dynamic array implementation\n")
+        output.write("\n\n")
+
+        path = pathlib.Path(__file__).parent / "resources/array.c"
+        with path.open() as file:
+            output.write(file.read())
 
         output.write("\n\n")
         output.write("// ***************************************** \n")
@@ -37,7 +57,6 @@ class ToC:
         c includes
         """
         output.write("#include <stdio.h>\n")
-        output.write("#include <stdlib.h>\n")
         output.write("#include <setjmp.h>\n")
         output.write("\n\n")
 
@@ -88,6 +107,7 @@ class ToC:
         self._includes(output)
 
         self._stack(output)
+        self._arrays(output)
 
         # variable declarations based on BFS on symbol tables
         # queue is the BFS queue
@@ -122,6 +142,14 @@ class ToC:
         )
         output.write("\tstruct stack ell_stack;\n")
         output.write("\tell_stack = stack_create();\n")
+        output.write("\n\n")
+
+        # create main array segment with the added array codes
+        output.write(
+            "\t// main array segment instance that is used for dynamic arrays\n"
+        )
+        output.write("\tstruct arrays ell_arrays;\n")
+        output.write("\tell_arrays = arrays_create();\n")
         output.write("\n\n")
 
         # QuadRuples to code

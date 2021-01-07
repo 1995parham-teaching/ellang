@@ -2,15 +2,7 @@
 
 #define segment_size 10 * 1024
 
-// node of the linked list that is used in stack.
-struct node {
-  void *data;
-  struct node *next;
-};
-
 struct stack {
-  struct node *top;
-
   // stack segment with segment_size (10KB)
   char segment[segment_size];
   // stack pointer
@@ -30,7 +22,7 @@ struct stack stack_create(void)
 // it copies the given data to it needs to have the size of the data.
 void stack_push(struct stack *stack, const void *source, size_t type_size)
 {
-  if (stack->sp + type_size > segment_size) {
+  if (stack->sp + type_size >= segment_size) {
     return;
   }
 
