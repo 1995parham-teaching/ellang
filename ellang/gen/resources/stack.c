@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <string.h>
+#include <stddef.h>
 
 #define segment_size 10 * 1024
 
