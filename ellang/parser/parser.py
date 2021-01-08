@@ -222,14 +222,14 @@ class Parser:
         else:
             p[0] = []
 
-    def p_stmt(self, p):
-        """stmt : exp SEMICOLON
-        | FOR LRB ID IN ID RRB stmt
-        """
-        if len(p) == 3:
-            p[0] = p[1]
+    @staticmethod
+    def p_stmt(p):
+        """stmt : exp SEMICOLON"""
+        p[0] = p[1]
 
-        print("p_stmt")
+    def p_stmt_for_in(self, p):
+        """stmt : FOR LRB ID IN ID RRB stmt"""
+        self.code_generator.for_in(p[2], p[4], p[6])
 
     def p_stmt_case(self, p):
         """stmt : ON LRB exp RRB LCB cases RCB SEMICOLON"""

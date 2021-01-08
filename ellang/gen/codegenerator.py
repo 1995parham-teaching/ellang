@@ -216,6 +216,35 @@ class CodeGenerator:
 
         return p
 
+    def for_in(self, id: str, arr: str, stmt: TAC) -> TAC:
+        len_ = self.new_temp()
+        index = self.new_temp()
+
+        arr_ = self.symtables[-1].get_symbol_name(arr)
+        arr_index = self.symtables[-1].get_symbol_name(arr, index)
+        id = self.symtables[-1].get_symbol_name(id)
+
+        init = TAC()
+        init.code.append(
+            QuadRuple(operator="len", arg_one=arr_, arg_two="", result=len_)
+        )
+
+        condition = self.relative(
+            arg_one=TAC(value=index), operator="<", arg_two=TAC(value=len_)
+        )
+
+        step = TAC()
+        step.code.append(
+            QuadRuple(operator="+", arg_one=index, arg_two="1", result=index)
+        )
+
+        stmt.code.insert(
+            0,
+            QuadRuple(operator="=", arg_one=arr_index, arg_two="", result=id),
+        )
+
+        return self.for_(stmt, init, condition, step)
+
     def func_start(self, name: str):
         s = SymbolTable(self.symtables[-1], "function", name)
         self.symtables.append(s)
