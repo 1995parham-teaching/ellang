@@ -2,7 +2,7 @@ import io
 from typing import List, Optional
 from ellang.gen.symtable import SymbolTable
 
-from .tac import Elseif, TAC, LValue, Param
+from .tac import Elseif, Rel, TAC, LValue, Param
 from .qr import QuadRuple
 from .to_c import ToC
 
@@ -232,9 +232,7 @@ class CodeGenerator:
             )
         )
 
-        condition = self.relative(
-            arg_one=TAC(value=index), operator="<", arg_two=TAC(value=len_)
-        )
+        condition = self._relative(arg_one=index, operator="<", arg_two=len_)
 
         step = TAC()
         step.code.append(
@@ -413,7 +411,8 @@ class CodeGenerator:
         s = self.symtables.pop()
         self.symtables[-1].insert_scope(s)
 
-    def statement_from_block(self, block: List[TAC]) -> TAC:
+    @staticmethod
+    def statement_from_block(block: List[TAC]) -> TAC:
         p = TAC()
         for stmt in block:
             p.code.extend(stmt.code)
@@ -560,12 +559,18 @@ class CodeGenerator:
 
         p.code.append(
             QuadRuple(
-                operator="if", arg_one=arg_one.place, arg_two="", result=""
+                operator="if",
+                arg_one=arg_one.get_value(),
+                arg_two="",
+                result="",
             )
         )
         p.code.append(
             QuadRuple(
-                operator="if", arg_one=arg_two.place, arg_two="", result=""
+                operator="if",
+                arg_one=arg_two.get_value(),
+                arg_two="",
+                result="",
             )
         )
         p.code.append(
@@ -615,7 +620,10 @@ class CodeGenerator:
 
         p.code.append(
             QuadRuple(
-                operator="if", arg_one=arg_one.place, arg_two="", result=""
+                operator="if",
+                arg_one=arg_one.get_value(),
+                arg_two="",
+                result="",
             )
         )
         p.code.append(
@@ -624,7 +632,10 @@ class CodeGenerator:
 
         p.code.append(
             QuadRuple(
-                operator="if", arg_one=arg_two.place, arg_two="", result=""
+                operator="if",
+                arg_one=arg_two.get_value(),
+                arg_two="",
+                result="",
             )
         )
         p.code.append(
@@ -663,10 +674,38 @@ class CodeGenerator:
 
         return p
 
-    def relative(self, arg_one: TAC, operator: str, arg_two: TAC) -> TAC:
+    def relative(self, rel: Rel) -> TAC:
         p = TAC()
-        p.code.extend(arg_one.code)
-        p.code.extend(arg_two.code)
+
+        for operand in rel.operands:
+            p.code.extend(operand.code)
+
+        rel_results: List[str] = []
+        for index, operator in enumerate(rel.operators):
+            r = self._relative(
+                rel.operands[index].get_value(),
+                operator,
+                rel.operands[index + 1].get_value(),
+            )
+            p.code.extend(r.code)
+            rel_results.append(r.place)
+
+        if len(rel_results) == 1:
+            p.place = rel_results[0]
+
+            return p
+
+        a = self.and_(TAC(rel_results[0]), TAC(rel_results[1]))
+        p.code.extend(a.code)
+        p.place = a.place
+        for rel_result in rel_results[2:]:
+            a = self.and_(TAC(p.place), TAC(rel_result))
+            p.code.extend(a.code)
+            p.place = a.place
+        return p
+
+    def _relative(self, arg_one: str, operator: str, arg_two: str) -> TAC:
+        p = TAC()
         p.place = self.new_temp()
         result = p.place
 
@@ -677,7 +716,7 @@ class CodeGenerator:
         p.code.append(
             QuadRuple(
                 operator="if",
-                arg_one=f"{arg_one.get_value()} {operator} {arg_two.get_value()}",
+                arg_one=f"{arg_one} {operator} {arg_two}",
                 arg_two="",
                 result="",
             )

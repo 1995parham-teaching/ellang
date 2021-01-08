@@ -348,20 +348,7 @@ class Parser:
 
     def p_exp_relexp(self, p):
         """exp : relexp %prec RELEXP"""
-        rels = []
-        for i, op in enumerate(p[1].operators):
-            rels.append(
-                self.code_generator.relative(
-                    p[1].operands[i], op, p[1].operands[i + 1]
-                )
-            )
-
-        if len(rels) == 1:
-            p[0] = rels[0]
-        else:
-            p[0] = self.code_generator.and_(rels[0], rels[1])
-            for rel in rels[2:]:
-                p[0] = self.code_generator.and_(p[0], rel)
+        p[0] = self.code_generator.relative(p[1])
 
     def p_exp_len(self, p):
         """exp : LEN LRB lvalue RRB"""
