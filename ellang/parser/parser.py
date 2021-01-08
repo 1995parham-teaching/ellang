@@ -1,7 +1,7 @@
 import ply.yacc as yacc
 
 from ..lexer import Lexer
-from ..gen.tac import Elseif, Param, TAC, LValue
+from ..gen.tac import Elseif, Param, Rel, TAC, LValue
 from ..gen.qr import QuadRuple
 from ..gen.codegenerator import CodeGenerator
 
@@ -14,10 +14,12 @@ class Parser:
 
     # https://en.cppreference.com/w/c/language/operator_precedence
     precedence = (
-        ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
         ("right", "ASSIGN"),
         ("left", "OR"),
         ("left", "AND"),
+        ("nonassoc", "RELEXP"),
+        ("nonassoc", "RELOP"),
+        ("left", "GT", "LT", "NE", "EQ", "LE", "GE"),
         ("left", "SUM", "SUB"),
         ("left", "MUL", "DIV", "MOD"),
         ("right", "UMINUS"),
@@ -320,15 +322,46 @@ class Parser:
         """exp : exp OR exp"""
         p[0] = self.code_generator.or_(p[1], p[3])
 
-    def p_exp_relative(self, p):
-        """exp : exp GT exp
+    @staticmethod
+    def p_relexp(p):
+        """relexp : relexp GT exp %prec RELOP
+        | relexp LT exp %prec RELOP
+        | relexp NE exp %prec RELOP
+        | relexp EQ exp %prec RELOP
+        | relexp LE exp %prec RELOP
+        | relexp GE exp %prec RELOP
+        """
+        p[1].operators.append(p[2])
+        p[1].operands.append(p[3])
+        p[0] = p[1]
+
+    @staticmethod
+    def p_exp_relative(p):
+        """relexp : exp GT exp
         | exp LT exp
         | exp NE exp
         | exp EQ exp
         | exp LE exp
         | exp GE exp
         """
-        p[0] = self.code_generator.relative(p[1], p[2], p[3])
+        p[0] = Rel(operands=[p[1], p[3]], operators=[p[2]])
+
+    def p_exp_relexp(self, p):
+        """exp : relexp %prec RELEXP"""
+        rels = []
+        for i, op in enumerate(p[1].operators):
+            rels.append(
+                self.code_generator.relative(
+                    p[1].operands[i], op, p[1].operands[i + 1]
+                )
+            )
+
+        if len(rels) == 1:
+            p[0] = rels[0]
+        else:
+            p[0] = self.code_generator.and_(rels[0], rels[1])
+            for rel in rels[2:]:
+                p[0] = self.code_generator.and_(p[0], rel)
 
     def p_exp_len(self, p):
         """exp : LEN LRB lvalue RRB"""

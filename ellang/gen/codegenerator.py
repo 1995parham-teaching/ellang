@@ -538,10 +538,7 @@ class CodeGenerator:
         p.code.extend(arg_two.code)
         p.place = self.new_temp()
         result = p.place
-        if operator == "and":
-            operator = "*"
-        if operator == "or":
-            operator = "+"
+
         p.code.append(
             QuadRuple(
                 operator=operator,
@@ -559,7 +556,6 @@ class CodeGenerator:
         p.place = self.new_temp()
 
         l_true = self.new_label()
-        l_false = self.new_label()
         l_noop = self.new_label()
 
         p.code.append(
@@ -582,7 +578,6 @@ class CodeGenerator:
                 arg_one="0",
                 arg_two="",
                 result=p.place,
-                label=l_false,
             )
         )
         p.code.append(
@@ -616,7 +611,6 @@ class CodeGenerator:
         p.place = self.new_temp()
 
         l_true = self.new_label()
-        l_false = self.new_label()
         l_noop = self.new_label()
 
         p.code.append(
@@ -643,7 +637,6 @@ class CodeGenerator:
                 arg_one="0",
                 arg_two="",
                 result=p.place,
-                label=l_false,
             )
         )
         p.code.append(

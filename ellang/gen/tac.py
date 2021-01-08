@@ -1,6 +1,18 @@
+from __future__ import annotations
+
 import dataclasses
 from typing import List
 from .qr import QuadRuple
+
+
+@dataclasses.dataclass
+class Rel:
+    """
+    Rel store information for the chain of relative operations e.g. 1 <= 2 <= 3
+    """
+
+    operators: List[str]
+    operands: List[TAC]
 
 
 @dataclasses.dataclass

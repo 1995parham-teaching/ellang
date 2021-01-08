@@ -52,7 +52,6 @@ class Lexer:
         "SEMICOLON",
         "COMMA",
         "COLON",
-        "ERROR",
     ] + list(reserved.values())
 
     t_ASSIGN = r"="
