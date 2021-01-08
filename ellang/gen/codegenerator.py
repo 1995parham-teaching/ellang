@@ -552,6 +552,124 @@ class CodeGenerator:
         )
         return p
 
+    def and_(self, arg_one: TAC, arg_two: TAC) -> TAC:
+        p = TAC()
+        p.code.extend(arg_one.code)
+        p.code.extend(arg_two.code)
+        p.place = self.new_temp()
+
+        l_true = self.new_label()
+        l_false = self.new_label()
+        l_noop = self.new_label()
+
+        p.code.append(
+            QuadRuple(
+                operator="if", arg_one=arg_one.place, arg_two="", result=""
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="if", arg_one=arg_two.place, arg_two="", result=""
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
+        )
+
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one="0",
+                arg_two="",
+                result=p.place,
+                label=l_false,
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
+        )
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one="1",
+                arg_two="",
+                result=p.place,
+                label=l_true,
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="",
+                arg_one="",
+                arg_two="",
+                result=p.place,
+                label=l_noop,
+            )
+        )
+
+        return p
+
+    def or_(self, arg_one: TAC, arg_two: TAC) -> TAC:
+        p = TAC()
+        p.code.extend(arg_one.code)
+        p.code.extend(arg_two.code)
+        p.place = self.new_temp()
+
+        l_true = self.new_label()
+        l_false = self.new_label()
+        l_noop = self.new_label()
+
+        p.code.append(
+            QuadRuple(
+                operator="if", arg_one=arg_one.place, arg_two="", result=""
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
+        )
+
+        p.code.append(
+            QuadRuple(
+                operator="if", arg_one=arg_two.place, arg_two="", result=""
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
+        )
+
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one="0",
+                arg_two="",
+                result=p.place,
+                label=l_false,
+            )
+        )
+        p.code.append(
+            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
+        )
+        p.code.append(
+            QuadRuple(
+                operator="=",
+                arg_one="1",
+                arg_two="",
+                result=p.place,
+                label=l_true,
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="",
+                arg_one="",
+                arg_two="",
+                result=p.place,
+                label=l_noop,
+            )
+        )
+
+        return p
+
     def relative(self, arg_one: TAC, operator: str, arg_two: TAC) -> TAC:
         p = TAC()
         p.code.extend(arg_one.code)

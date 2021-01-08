@@ -291,8 +291,6 @@ class Parser:
     def p_exp(self, p):
         """exp : lvalue ASSIGN exp
         | const
-        | exp AND exp
-        | exp OR exp
         | exp SUM exp
         | exp SUB exp
         | exp MUL exp
@@ -313,6 +311,14 @@ class Parser:
                 p[0] = self.code_generator.assignment(p[1], p[3])
             else:
                 p[0] = self.code_generator.arithmetic(p[1], p[2], p[3])
+
+    def p_exp_and(self, p):
+        """exp : exp AND exp"""
+        p[0] = self.code_generator.and_(p[1], p[3])
+
+    def p_exp_or(self, p):
+        """exp : exp OR exp"""
+        p[0] = self.code_generator.or_(p[1], p[3])
 
     def p_exp_relative(self, p):
         """exp : exp GT exp
