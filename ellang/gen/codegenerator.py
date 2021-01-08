@@ -221,12 +221,15 @@ class CodeGenerator:
         index = self.new_temp()
 
         arr_ = self.symtables[-1].get_symbol_name(arr)
+        arr_type = self.symtables[-1].get_symbol_type(arr)
         arr_index = self.symtables[-1].get_symbol_name(arr, index)
         id = self.symtables[-1].get_symbol_name(id)
 
         init = TAC()
         init.code.append(
-            QuadRuple(operator="len", arg_one=arr_, arg_two="", result=len_)
+            QuadRuple(
+                operator="len", arg_one=arr_, arg_two=arr_type, result=len_
+            )
         )
 
         condition = self.relative(

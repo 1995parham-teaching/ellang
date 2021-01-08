@@ -229,7 +229,7 @@ class Parser:
 
     def p_stmt_for_in(self, p):
         """stmt : FOR LRB ID IN ID RRB stmt"""
-        self.code_generator.for_in(p[2], p[4], p[6])
+        p[0] = self.code_generator.for_in(p[3], p[5], p[7])
 
     def p_stmt_case(self, p):
         """stmt : ON LRB exp RRB LCB cases RCB SEMICOLON"""
