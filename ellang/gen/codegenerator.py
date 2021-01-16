@@ -248,6 +248,8 @@ class CodeGenerator:
 
     def func_start(self, name: str):
         s = SymbolTable(self.symtables[-1], "function", name)
+        # return_label will use for jumping into the longjmp instruction
+        s.header["return_label"] = self.new_label()
         self.symtables.append(s)
 
     def func_end(
@@ -297,6 +299,7 @@ class CodeGenerator:
                 arg_one=return_env,
                 arg_two="1378",
                 result="",
+                label=s.header["return_label"],
             )
         )
 
@@ -316,14 +319,6 @@ class CodeGenerator:
 
         p = TAC()
 
-        p.code.append(
-            QuadRuple(
-                operator="//",
-                arg_one="push the environment into stack",
-                arg_two="",
-                result="",
-            )
-        )
         for (var_name, var_type) in variables:
             p.code.append(
                 QuadRuple(
@@ -400,14 +395,6 @@ class CodeGenerator:
                 )
             )
 
-        p.code.append(
-            QuadRuple(
-                operator="//",
-                arg_one="pop the environment into stack",
-                arg_two="",
-                result="",
-            )
-        )
         for (var_name, var_type) in reversed(variables):
             p.code.append(
                 QuadRuple(
@@ -423,6 +410,8 @@ class CodeGenerator:
     def return_(self, exp: TAC) -> TAC:
         p = TAC()
 
+        s = self.symtables[-1].get_parent_function()
+
         t = self.new_temp()
 
         p.code.extend(exp.code)
@@ -436,6 +425,14 @@ class CodeGenerator:
                 operator="push",
                 arg_one=t,
                 arg_two="int",  # TODO: get the value type from symbol table
+                result="",
+            )
+        )
+        p.code.append(
+            QuadRuple(
+                operator="goto",
+                arg_one=s.header["return_label"],
+                arg_two="",
                 result="",
             )
         )
