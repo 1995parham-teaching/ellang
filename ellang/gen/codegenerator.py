@@ -256,8 +256,7 @@ class CodeGenerator:
         # check here to have more information about setjmp and longjmp
         # https://www.tutorialspoint.com/c_standard_library/c_macro_setjmp.htm
 
-        for param in params:
-            self.new_var(LValue(param.id), TAC("0"), param.type)
+        # please note that parameters are defined in their time of declaration
 
         s = self.symtables[-1]
         s.header["return_type"] = return_type
@@ -286,7 +285,7 @@ class CodeGenerator:
                     operator="pop",
                     arg_one=param.type,
                     arg_two="",
-                    result=param.id,
+                    result=s.get_symbol_name(param.id),
                 )
             )
 
@@ -389,11 +388,13 @@ class CodeGenerator:
             QuadRuple(operator="goto", arg_one=name, arg_two="", result="")
         )
 
-        if s.header["return_type"] != "void":
+        # return int by default, TODO: it must changed because it
+        # handles the recursion case.
+        if s.header.get("return_type", "int") != "void":
             p.code.append(
                 QuadRuple(
                     operator="pop",
-                    arg_one=s.header["return_type"],
+                    arg_one=s.header.get("return_type", "int"),
                     arg_two="",
                     result=p.place,
                 )

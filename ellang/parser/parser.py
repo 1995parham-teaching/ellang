@@ -142,12 +142,16 @@ class Parser:
             return_type,
         )
 
-    @staticmethod
-    def p_paramdecs(p):
+    def p_paramdecs(self, p):
         """paramdecs : paramdecslist
         | empty"""
         if p[1] is not None:
             p[0] = p[1]
+
+            for param in p[0]:
+                self.code_generator.new_var(
+                    LValue(param.id), TAC("0"), param.type
+                )
         else:
             p[0] = []
 

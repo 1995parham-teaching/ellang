@@ -1,0 +1,38 @@
+fun fib(a:int):int
+{
+    b:int;
+    if(a < 2)
+        return 1;
+    b = fib(a - 2);
+    return b + fib(a - 1);
+}
+
+
+fun c(a:int, b:int):int
+{
+    x = a - 1, v1:int;
+    if(a == b or b == 0)
+        return 1;
+    if(a < b or a < 0)
+        return 0;
+    v1 = c(x, b);
+    b = b - 1;
+    return v1 + c(x, b);
+}
+
+fun sum(a:int):int
+{
+    x1 = c(a, a / 2), x2 = fib(a):int;
+    return x1 + x2;
+}
+
+main()
+{
+    i, counter = 5, print_value:int;
+    for(i = 1; counter > 0 ; i = i + (i % 3) + 1)
+    {
+        counter = counter - 1;
+        print_value = sum(i);
+        print(print_value);
+    }
+}
