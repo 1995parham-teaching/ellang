@@ -313,7 +313,28 @@ class CodeGenerator:
         if s.name != name:
             s = self.symtables[0].symbols[name]
 
+        variables = self.symtables[-1].flatten()
+
         p = TAC()
+
+        p.code.append(
+            QuadRuple(
+                operator="//",
+                arg_one="push the environment into stack",
+                arg_two="",
+                result="",
+            )
+        )
+        for (var_name, var_type) in variables:
+            p.code.append(
+                QuadRuple(
+                    operator="push",
+                    arg_one=var_name,
+                    arg_two=var_type,
+                    result="",
+                )
+            )
+
         p.place = self.new_temp()
 
         for arg in args:
@@ -375,6 +396,24 @@ class CodeGenerator:
                     arg_one=s.header["return_type"],
                     arg_two="",
                     result=p.place,
+                )
+            )
+
+        p.code.append(
+            QuadRuple(
+                operator="//",
+                arg_one="pop the environment into stack",
+                arg_two="",
+                result="",
+            )
+        )
+        for (var_name, var_type) in reversed(variables):
+            p.code.append(
+                QuadRuple(
+                    operator="pop",
+                    arg_one=var_type,
+                    arg_two="",
+                    result=var_name,
                 )
             )
 

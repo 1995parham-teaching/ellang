@@ -1,6 +1,6 @@
 from __future__ import annotations
 import enum
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional, List, Set, Tuple
 
 
 class Type(enum.Enum):
@@ -87,6 +87,46 @@ class SymbolTable:
             else:
                 break
         return current
+
+    def flatten(self) -> List[Tuple[str, str]]:
+        """
+        Create a flat list of variables with bottom-up approach.
+        This is useful when you calling this in the in-progress symbol table.
+        At the of the parse pahse all symbol tables merge into the root symbol table.
+        About the result it contains qn and the variable type.
+        """
+        queue: List[SymbolTable] = []
+        marks: Set[SymbolTable] = set()
+        variables: List[Tuple[str, str]] = []
+
+        queue.append(self)
+        while bool(queue):
+            current = queue.pop()
+            if current in marks:
+                continue
+            marks.add(current)
+
+            for symbol, value in current.symbols.items():
+                if isinstance(value, str):
+                    # get the fully qualified name
+                    qn = current.get_symbol_name(symbol)
+
+                    # the variable is array or not
+                    if (
+                        symbol in current.meta
+                        and "is_array" in current.meta[symbol]
+                    ):
+                        variables.append((qn, f"{value}*"))
+                    else:
+                        variables.append((qn, value))
+                elif isinstance(value, SymbolTable):
+                    queue.append(value)
+
+            # we don't need the root scope because global variables
+            # doesn't change in function call
+            if current.parent is not None and current.parent.name != "root":
+                queue.append(current.parent)
+        return variables
 
     def get_symbol_type(self, symbol: str):
         """

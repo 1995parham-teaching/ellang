@@ -91,4 +91,7 @@ class QuadRuple:
         if self.operator == "return":
             return "return 0;"
 
+        if self.operator == "//":
+            return f"// {self.arg_one}"
+
         raise TypeError("invalid type of operation")
