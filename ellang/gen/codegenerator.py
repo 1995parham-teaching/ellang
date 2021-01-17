@@ -250,7 +250,12 @@ class CodeGenerator:
         s = SymbolTable(self.symtables[-1], "function", name)
         # return_label will use for jumping into the longjmp instruction
         s.header["return_label"] = self.new_label()
+
         self.symtables.append(s)
+
+        # storage for getting back to the caller
+        return_env = self.new_temp("jmp_buf")
+        s.header["return_env"] = return_env
 
     def func_end(
         self, params: List[Param], stmt: TAC, return_type: str = "void"
@@ -262,6 +267,7 @@ class CodeGenerator:
 
         s = self.symtables[-1]
         s.header["return_type"] = return_type
+        return_env = s.header["return_env"]
         self.symtables.pop()
         self.symtables[-1].insert_procedure(s)
 
@@ -271,7 +277,6 @@ class CodeGenerator:
 
         # the jump environment is above the parameters in stack
         # this will be used to getting back
-        return_env = self.new_temp("jmp_buf")
         p.code.append(
             QuadRuple(
                 operator="pop",

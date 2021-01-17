@@ -104,6 +104,8 @@ class SymbolTable:
             current = queue.pop()
             if current in marks:
                 continue
+            if current.name == "root":
+                continue
             marks.add(current)
 
             for symbol, value in current.symbols.items():
@@ -124,7 +126,7 @@ class SymbolTable:
 
             # we don't need the root scope because global variables
             # doesn't change in function call
-            if current.parent is not None and current.parent.name != "root":
+            if current.parent is not None:
                 queue.append(current.parent)
         return variables
 
