@@ -1,19 +1,17 @@
 fun fib(a:int):int
 {
-    println(a);
     b:int;
     if(a < 2) {
         return 1;
     }
     b = fib(a - 2);
-    println(b);
     return b + fib(a - 1);
 }
 
 
 main()
 {
-        b = 2: int;
+        b = 10: int;
         a = fib(b): int;
         println(a);
 }
