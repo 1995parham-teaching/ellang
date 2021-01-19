@@ -1,5 +1,6 @@
 from __future__ import annotations
 import enum
+import io
 from typing import Any, Dict, Optional, List, Set, Tuple
 
 
@@ -43,6 +44,36 @@ class SymbolTable:
             SymbolTable.scope_seq += 1
         else:
             self.name = name
+
+    def __str__(self) -> str:
+        """
+        Print symbol table into a string.
+        """
+        output = io.StringIO("")
+        queue: List[SymbolTable] = []
+        queue.append(self)
+
+        while bool(queue):
+            current = queue.pop()
+
+            output.write(f"> {current.name}:\n")
+            for symbol, value in current.symbols.items():
+                if isinstance(value, str):
+                    # get the fully qualified name
+                    qn = current.get_symbol_name(symbol)
+
+                    # the variable is array or not
+                    if (
+                        symbol in current.meta
+                        and "is_array" in current.meta[symbol]
+                    ):
+                        output.write(f"{qn}: {value}*\n")
+                    else:
+                        output.write(f"{qn}: {value}\n")
+                elif isinstance(value, SymbolTable):
+                    queue.append(value)
+
+        return output.getvalue()
 
     @staticmethod
     def _temp_id_generator():

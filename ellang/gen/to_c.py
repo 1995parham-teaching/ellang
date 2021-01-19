@@ -100,6 +100,9 @@ class ToC:
         self.quadruples = clean_quadruples
 
     def to_c(self):
+        # print the root symbol table
+        print(self.root_symtable)
+
         output = io.StringIO()
 
         self._remove_unused_statements()
