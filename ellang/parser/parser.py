@@ -378,7 +378,6 @@ class Parser:
         | FLOATNUMBER
         | TRUE
         | FALSE"""
-        print("p_const")
         p[0] = TAC()
         if p[1] == "True":
             p[1] = 1
@@ -406,7 +405,7 @@ class Parser:
     @staticmethod
     def p_empty(p):
         "empty :"
-        print("p_empty")
+        pass
 
     def p_error(self, p):
         print(p.value)
