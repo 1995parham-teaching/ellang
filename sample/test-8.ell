@@ -33,7 +33,7 @@ fun sort(l:int, r:int)
     {
         mid = (r + l) / 2:int;
         sort(l, mid);
-        sort(r, mid);
+        sort(mid, r);
         copy(l, r);
         merge(l, r);
     }
