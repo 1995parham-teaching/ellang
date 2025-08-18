@@ -1,10 +1,5 @@
 # Elahe Language :see_no_evil:
 
-- [101](#101)
-- [Tokenizer](#Tokenizer)
-- [Parser](#Parser)
-- [References](#References)
-
 ## Introduction
 
 ![](.images/compiler-meme.png)
@@ -145,16 +140,20 @@ can't decide whether or not to reduce a rule or shift a symbol on the parsing st
 are resolved in favor of shifting.To resolve ambiguity yacc.py allows individual tokens to be assigned a precedence level
 and associativity.
 
-### %prec
+### `%prec`
 
 One problem with the precedence specifier technique is that it is sometimes necessary to change the precedence of an
 operator in certain contexts. For example, consider a unary-minus operator in "3 + 4 \* -5". Mathematically, the unary
 minus is normally given a very high precedence. To deal with this, precedence rules can be given for so-called
-"fictitious tokens" like this:<br/>
+"fictitious tokens" like this:
+
 ![](.images/%25prec.jpg)
-Now, in the grammar file, we can write our unary minus rule like this:<br/>
+
+Now, in the grammar file, we can write our unary minus rule like this:
+
 ![](.images/uminus_grammar.jpg)
-In this case, %prec UMINUS overrides the default rule precedence. UMINUS is not an input token or a grammar rule. Instead,
+
+In this case, `%prec UMINUS` overrides the default rule precedence. UMINUS is not an input token or a grammar rule. Instead,
 you shoould think of it as the name of a special marker in the precedence table.
 
 ## References
