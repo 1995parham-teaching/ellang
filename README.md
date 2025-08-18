@@ -1,8 +1,5 @@
 # Elahe Language :see_no_evil:
 
-[![Drone (cloud)](https://img.shields.io/drone/build/elahe-dastan/ellang.svg?style=flat-square&logo=drone)](https://cloud.drone.io/elahe-dastan/ellang)
-
-
 - [101](#101)
 - [Tokenizer](#Tokenizer)
 - [Parser](#Parser)
@@ -161,5 +158,6 @@ In this case, %prec UMINUS overrides the default rule precedence. UMINUS is not 
 you shoould think of it as the name of a special marker in the precedence table.
 
 ## References
+
 - https://www.csd.uwo.ca/~mmorenom/CS447/Lectures/IntermediateCode.html/node4.html
 - https://www.csd.uwo.ca/~mmorenom/CS447/Lectures/IntermediateCode.html/node7.html

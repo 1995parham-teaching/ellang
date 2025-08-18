@@ -66,9 +66,7 @@ class TAC:
     `block` contains an array of `stmt`s
     """
 
-    def __init__(
-        self, value: str = "", code: List[QuadRuple] = None, place: str = ""
-    ):
+    def __init__(self, value: str = "", code: List[QuadRuple] = None, place: str = ""):
         self.value = value
         if code is None:
             self.code = []

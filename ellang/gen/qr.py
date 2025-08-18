@@ -56,9 +56,7 @@ class QuadRuple:
             return f"{self.result} = define(&ell_arrays, {self.arg_one});"
 
         if self.operator == "len":
-            return (
-                f"{self.result} = len({self.arg_one}, sizeof({self.arg_two}));"
-            )
+            return f"{self.result} = len({self.arg_one}, sizeof({self.arg_two}));"
 
         if self.operator == "memset":
             pass

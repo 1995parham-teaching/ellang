@@ -29,9 +29,7 @@ class SymbolTable:
 
     scope_seq = 0
 
-    def __init__(
-        self, parent: Optional[SymbolTable], type: str, name: str = ""
-    ):
+    def __init__(self, parent: Optional[SymbolTable], type: str, name: str = ""):
         self.symbols: Dict[str, Any] = {}
         self.header = {}
         self.meta: Dict[str, Dict[str, Any]] = {}
@@ -63,10 +61,7 @@ class SymbolTable:
                     qn = current.get_symbol_name(symbol)
 
                     # the variable is array or not
-                    if (
-                        symbol in current.meta
-                        and "is_array" in current.meta[symbol]
-                    ):
+                    if symbol in current.meta and "is_array" in current.meta[symbol]:
                         output.write(f"{qn}: {value}*\n")
                     else:
                         output.write(f"{qn}: {value}\n")
@@ -145,10 +140,7 @@ class SymbolTable:
                     qn = current.get_symbol_name(symbol)
 
                     # the variable is array or not
-                    if (
-                        symbol in current.meta
-                        and "is_array" in current.meta[symbol]
-                    ):
+                    if symbol in current.meta and "is_array" in current.meta[symbol]:
                         variables.append((qn, f"{value}*"))
                     else:
                         variables.append((qn, value))

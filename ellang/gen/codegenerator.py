@@ -68,9 +68,7 @@ class CodeGenerator:
 
         return p
 
-    def if_else(
-        self, stmt_if: TAC, stmt_else: Optional[TAC], condition: TAC
-    ) -> TAC:
+    def if_else(self, stmt_if: TAC, stmt_else: Optional[TAC], condition: TAC) -> TAC:
         p = TAC()
 
         if stmt_else is None:
@@ -80,9 +78,7 @@ class CodeGenerator:
             )
 
         l_true = (
-            self.new_label()
-            if stmt_if.code[0].label == ""
-            else stmt_if.code[0].label
+            self.new_label() if stmt_if.code[0].label == "" else stmt_if.code[0].label
         )
         l_false = (
             self.new_label()
@@ -93,27 +89,19 @@ class CodeGenerator:
 
         p.code.extend(condition.code)
         p.code.append(
-            QuadRuple(
-                operator="if", arg_one=condition.place, arg_two="", result=""
-            )
+            QuadRuple(operator="if", arg_one=condition.place, arg_two="", result="")
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
         p.code.append(
             QuadRuple(operator="goto", arg_one=l_false, arg_two="", result="")
         )
         stmt_if.code[0].label = l_true
         p.code.extend(stmt_if.code)
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result=""))
         stmt_else.code[0].label = l_false
         p.code.extend(stmt_else.code)
         p.code.append(
-            QuadRuple(
-                operator="", arg_one="", arg_two="", result="", label=l_noop
-            )
+            QuadRuple(operator="", arg_one="", arg_two="", result="", label=l_noop)
         )
 
         return p
@@ -131,19 +119,13 @@ class CodeGenerator:
             if expression.code[0].label == ""
             else expression.code[0].label
         )
-        l_stmt = (
-            self.new_label()
-            if stmt.code[0].label == ""
-            else stmt.code[0].label
-        )
+        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
         l_condition = self.new_label()
 
         expression.code[0].label = l_start
         p.code.extend(expression.code)
         p.code.append(
-            QuadRuple(
-                operator="goto", arg_one=l_condition, arg_two="", result=""
-            )
+            QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result="")
         )
         stmt.code[0].label = l_stmt
         p.code.extend(stmt.code)
@@ -159,15 +141,11 @@ class CodeGenerator:
                 label=l_condition,
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
 
         return p
 
-    def for_(
-        self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC
-    ) -> TAC:
+    def for_(self, stmt: TAC, initiation: TAC, condition: TAC, step: TAC) -> TAC:
         p = TAC()
 
         if len(condition.code) == 0:
@@ -180,20 +158,14 @@ class CodeGenerator:
             if condition.code[0].label == ""
             else condition.code[0].label
         )
-        l_stmt = (
-            self.new_label()
-            if stmt.code[0].label == ""
-            else stmt.code[0].label
-        )
+        l_stmt = self.new_label() if stmt.code[0].label == "" else stmt.code[0].label
         l_condition = self.new_label()
 
         p.code.extend(initiation.code)
         condition.code[0].label = l_start
         p.code.extend(condition.code)
         p.code.append(
-            QuadRuple(
-                operator="goto", arg_one=l_condition, arg_two="", result=""
-            )
+            QuadRuple(operator="goto", arg_one=l_condition, arg_two="", result="")
         )
         stmt.code[0].label = l_stmt
         p.code.extend(stmt.code)
@@ -210,9 +182,7 @@ class CodeGenerator:
                 label=l_condition,
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_stmt, arg_two="", result=""))
 
         return p
 
@@ -227,9 +197,7 @@ class CodeGenerator:
 
         init = TAC()
         init.code.append(
-            QuadRuple(
-                operator="len", arg_one=arr_, arg_two=arr_type, result=len_
-            )
+            QuadRuple(operator="len", arg_one=arr_, arg_two=arr_type, result=len_)
         )
 
         condition = self._relative(arg_one=index, operator="<", arg_two=len_)
@@ -324,7 +292,7 @@ class CodeGenerator:
 
         p = TAC()
 
-        for (var_name, var_type) in variables:
+        for var_name, var_type in variables:
             p.code.append(
                 QuadRuple(
                     operator="push",
@@ -384,9 +352,7 @@ class CodeGenerator:
                 result="",
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=name, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=name, arg_two="", result=""))
 
         # return int by default, TODO: it must changed because it
         # handles the recursion case.
@@ -400,7 +366,7 @@ class CodeGenerator:
                 )
             )
 
-        for (var_name, var_type) in reversed(variables):
+        for var_name, var_type in reversed(variables):
             p.code.append(
                 QuadRuple(
                     operator="pop",
@@ -421,9 +387,7 @@ class CodeGenerator:
 
         p.code.extend(exp.code)
         p.code.append(
-            QuadRuple(
-                operator="=", arg_one=exp.get_value(), arg_two="", result=t
-            )
+            QuadRuple(operator="=", arg_one=exp.get_value(), arg_two="", result=t)
         )
         p.code.append(
             QuadRuple(
@@ -445,9 +409,7 @@ class CodeGenerator:
         return p
 
     def scope_start(self):
-        self.symtables.append(
-            SymbolTable(parent=self.symtables[-1], type="scope")
-        )
+        self.symtables.append(SymbolTable(parent=self.symtables[-1], type="scope"))
 
     def scope_end(self):
         s = self.symtables.pop()
@@ -519,23 +481,17 @@ class CodeGenerator:
             case.stmt.code[0].label = l_case
 
             p.code.append(
-                QuadRuple(
-                    operator="goto", arg_one=l_case, arg_two="", result=""
-                )
+                QuadRuple(operator="goto", arg_one=l_case, arg_two="", result="")
             )
 
         for case in cases:
             p.code.extend(case.stmt.code)
             p.code.append(
-                QuadRuple(
-                    operator="goto", arg_one=l_noop, arg_two="", result=""
-                )
+                QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
             )
 
         p.code.append(
-            QuadRuple(
-                operator="", arg_one="", arg_two="", result="", label=l_noop
-            )
+            QuadRuple(operator="", arg_one="", arg_two="", result="", label=l_noop)
         )
 
         return p
@@ -615,9 +571,7 @@ class CodeGenerator:
                 result="",
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
 
         p.code.append(
             QuadRuple(
@@ -627,9 +581,7 @@ class CodeGenerator:
                 result=p.place,
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result=""))
         p.code.append(
             QuadRuple(
                 operator="=",
@@ -668,9 +620,7 @@ class CodeGenerator:
                 result="",
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
 
         p.code.append(
             QuadRuple(
@@ -680,9 +630,7 @@ class CodeGenerator:
                 result="",
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
 
         p.code.append(
             QuadRuple(
@@ -692,9 +640,7 @@ class CodeGenerator:
                 result=p.place,
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_noop, arg_two="", result=""))
         p.code.append(
             QuadRuple(
                 operator="=",
@@ -763,9 +709,7 @@ class CodeGenerator:
                 result="",
             )
         )
-        p.code.append(
-            QuadRuple(operator="goto", arg_one=l_true, arg_two="", result="")
-        )
+        p.code.append(QuadRuple(operator="goto", arg_one=l_true, arg_two="", result=""))
         p.code.append(
             QuadRuple(operator="goto", arg_one=l_false, arg_two="", result="")
         )

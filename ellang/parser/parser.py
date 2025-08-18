@@ -117,9 +117,7 @@ class Parser:
         """vardec : idlist COLON type SEMICOLON"""
         p[0] = TAC()
         for id in p[1]:
-            p[0].code.extend(
-                self.code_generator.new_var(id.place, id, p[3]).code
-            )
+            p[0].code.extend(self.code_generator.new_var(id.place, id, p[3]).code)
 
     def p_funcdec_start(self, p):
         """funcdec_start : FUNCTION ID"""
@@ -149,9 +147,7 @@ class Parser:
             p[0] = p[1]
 
             for param in p[0]:
-                self.code_generator.new_var(
-                    LValue(param.id), TAC("0"), param.type
-                )
+                self.code_generator.new_var(LValue(param.id), TAC("0"), param.type)
         else:
             p[0] = []
 
@@ -195,9 +191,7 @@ class Parser:
             p[0] = LValue(id=p[1])
         else:
             if len(p[2]) > 1:
-                raise ValueError(
-                    "ellang doesn't support multi dimentional arrays"
-                )
+                raise ValueError("ellang doesn't support multi dimentional arrays")
             p[0] = LValue(id=p[1])
 
             d = p[2][0]

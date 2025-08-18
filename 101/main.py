@@ -1,12 +1,12 @@
-from .lexer import *
+from .lexer import MyLexer
 
 # Build the lexer and try it out
-data = '''
+data = """
 if 3 + 4 * 10
   + -20 *2 then price
   # this is a comment
   hi {}{{
-'''
+"""
 
 m = MyLexer()
 m.build()

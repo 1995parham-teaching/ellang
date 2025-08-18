@@ -6,9 +6,7 @@ from .symtable import SymbolTable
 
 
 class ToC:
-    def __init__(
-        self, quadruples: List[QuadRuple], root_symtable: SymbolTable
-    ):
+    def __init__(self, quadruples: List[QuadRuple], root_symtable: SymbolTable):
         self.quadruples = quadruples
         self.root_symtable = root_symtable
 
@@ -88,9 +86,7 @@ class ToC:
                 to_replace.append(qr.label)
             else:
                 if len(to_replace) != 0:
-                    actual_label = (
-                        to_replace[0] if qr.label == "" else qr.label
-                    )
+                    actual_label = to_replace[0] if qr.label == "" else qr.label
                     qr.label = actual_label
                     self.replace_forward_labels(
                         clean_quadruples, to_replace, actual_label
@@ -140,9 +136,7 @@ class ToC:
         output.write("int main(){\n")
 
         # create main stack with the added stack codes
-        output.write(
-            "\t// main stack instance that is used for calling functions\n"
-        )
+        output.write("\t// main stack instance that is used for calling functions\n")
         output.write("\tstruct stack ell_stack;\n")
         output.write("\tell_stack = stack_create();\n")
         output.write("\n\n")
