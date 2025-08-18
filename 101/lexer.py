@@ -182,11 +182,6 @@ class MyParser:
             print(result)
 
 
-parser = MyParser()
-parser.build()
-parser.test()
-
-
 class AmbiguousGrammarParser:
     # Get the token map from the lexer. This is required.
     tokens = m.tokens
@@ -207,3 +202,9 @@ class AmbiguousGrammarParser:
         | expression TIMES expression
         | expression DIVIDE expression
         | NUMBER"""
+
+
+if __name__ == "__main__":
+    parser = MyParser()
+    parser.build()
+    parser.test()
