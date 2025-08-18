@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import List
+
 from .qr import QuadRuple
 
 
@@ -11,8 +11,8 @@ class Rel:
     Rel store information for the chain of relative operations e.g. 1 <= 2 <= 3
     """
 
-    operators: List[str]
-    operands: List[TAC]
+    operators: list[str]
+    operands: list[TAC]
 
 
 @dataclasses.dataclass
@@ -35,7 +35,7 @@ class LValue:
     def __init__(
         self,
         id: str = "",
-        code: List[QuadRuple] = None,
+        code: list[QuadRuple] = None,
         size: str = "",
     ):
         self.id = id
@@ -66,7 +66,7 @@ class TAC:
     `block` contains an array of `stmt`s
     """
 
-    def __init__(self, value: str = "", code: List[QuadRuple] = None, place: str = ""):
+    def __init__(self, value: str = "", code: list[QuadRuple] = None, place: str = ""):
         self.value = value
         if code is None:
             self.code = []
