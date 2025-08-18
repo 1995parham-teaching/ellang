@@ -1,5 +1,6 @@
 from lexer import MyLexer
 
+
 def test_lexer():
     # Build the lexer and try it out
     data = """
