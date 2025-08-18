@@ -1,17 +1,142 @@
 [project]
 name = "ellang"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Enhanced ellang programming language compiler with advanced features"
 readme = "README.md"
+license = { text = "GPL-3.0" }
+authors = [{ name = "Parham Alvani", email = "parham.alvani@gmail.com" }]
+keywords = [
+    "compiler",
+    "programming-language",
+    "lexer",
+    "parser",
+    "code-generation",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Education",
+]
 requires-python = ">=3.12"
 dependencies = [
     "click>=8.2.1",
     "ply>=3.11",
+    "pathlib-abc>=0.1.1; python_version < '3.13'",
 ]
 
 [dependency-groups]
 dev = [
     "mypy>=1.17.1",
     "pytest>=8.4.1",
+    "pytest-cov>=6.0.0",
     "ruff>=0.12.9",
+    "black>=24.0.0",
+    "pre-commit>=4.0.0",
 ]
+test = ["pytest>=8.4.1", "pytest-cov>=6.0.0", "pytest-mock>=3.14.0"]
+docs = ["sphinx>=8.0.0", "sphinx-rtd-theme>=3.0.0", "myst-parser>=4.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/1995parham/ellang"
+Repository = "https://github.com/1995parham/ellang"
+Documentation = "https://github.com/1995parham/ellang#readme"
+"Bug Tracker" = "https://github.com/1995parham/ellang/issues"
+
+[project.scripts]
+ellang = "ellang.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--verbose",
+    "--cov=ellang",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+source = ["ellang"]
+omit = ["*/tests/*", "*/test_*", "*/__pycache__/*", "*/introduction/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "S",   # flake8-bandit
+    "T20", # flake8-print
+]
+ignore = [
+    "E501", # line too long, handled by black
+    "B008", # do not perform function calls in argument defaults
+    "S101", # use of assert detected
+    "T201", # print found (we use print in compiler output)
+]
+
+[tool.ruff.per-file-ignores]
+"tests/*" = ["S101", "T201"]
+"sample/*" = ["ALL"]
+"introduction/*" = ["ALL"]
+
+[tool.black]
+target-version = ['py312']
+line-length = 100
+skip-string-normalization = true
