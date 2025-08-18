@@ -1,0 +1,26 @@
+a, b, c: int;
+d: float;
+
+main() {
+        a = 5;
+        b = 1;
+        println(a);
+        println(b);
+
+        c = a + 10;
+        println(c);
+
+        if (a > 3) {
+                println(1);
+        } else {
+                println(0);
+        }
+
+        i: int;
+        for (i = 1; i <= 3; i = i + 1) {
+                println(i);
+        }
+
+        d = 3.14;
+        println(d);
+}

@@ -1,0 +1,15 @@
+a: int;
+b: bool;
+
+main() {
+    a = 5;
+    b = 1;
+    println(a);
+    println(b);
+
+    if (a > 3) {
+        println(1);
+    } else {
+        println(0);
+    }
+}

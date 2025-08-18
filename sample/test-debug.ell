@@ -1,0 +1,6 @@
+a: int;
+
+main() {
+    a = 5;
+    println(a);
+}

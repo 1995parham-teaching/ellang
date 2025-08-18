@@ -1,0 +1,40 @@
+// Simple test program for enhanced ellang features (without strings for now)
+age, birth_year, i: int;
+height: float;
+is_adult: bool;
+
+main() {
+    // Basic variable assignments
+    age = 25;
+    height = 5.6;
+    is_adult = 1;
+
+    // Print basic information
+    println(age);
+    println(height);
+    println(is_adult);
+
+    // Basic arithmetic
+    birth_year = 2024 - age;
+    println(birth_year);
+
+    // Simple conditional
+    if (age >= 18) {
+        println(1); // true - is adult
+    } else {
+        println(0); // false - is minor
+    }
+
+    // Simple loop
+    for (i = 1; i <= 5; i = i + 1) {
+        println(i);
+    }
+
+    // Math operations
+    result = age * 2 + 10: int;
+    println(result);
+
+    // Boolean operations
+    check = (age > 20): bool;
+    println(check);
+}

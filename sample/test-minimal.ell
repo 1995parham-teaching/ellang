@@ -1,0 +1,20 @@
+// Minimal test using only original ellang syntax
+a, b, result: int;
+
+main() {
+    a = 10;
+    b = 20;
+    result = a + b;
+    println(result);
+
+    if (a < b) {
+        println(1);
+    } else {
+        println(0);
+    }
+
+    i: int;
+    for (i = 1; i <= 3; i = i + 1) {
+        println(i);
+    }
+}

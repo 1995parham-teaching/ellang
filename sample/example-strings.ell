@@ -1,0 +1,71 @@
+// Example program showcasing string support and built-in functions
+name, greeting, full_message: string;
+age: int;
+pi: float;
+
+main() {
+    // String literals and basic operations
+    name = "Alice";
+    greeting = "Hello, ";
+
+    // String concatenation using built-in function
+    full_message = strcat(greeting, name);
+    println(full_message);
+
+    // String length
+    len_name = strlen(name): int;
+    print("Name length: ");
+    println(len_name);
+
+    // String comparison
+    name2 = "Bob": string;
+    comparison = strcmp(name, name2): int;
+    if (comparison == 0) {
+        println("Names are equal");
+    } else {
+        println("Names are different");
+    }
+
+    // String copying
+    name_copy = strcpy(name): string;
+    println(name_copy);
+
+    // Substring operation
+    sub = substr(name, 1, 2): string;
+    print("Substring: ");
+    println(sub);
+
+    // Math functions
+    pi = 3.14159;
+    sin_pi = sin(pi): float;
+    cos_pi = cos(pi): float;
+    sqrt_val = sqrt(16.0): float;
+    power_val = pow(2.0, 3.0): float;
+
+    println("Math results:");
+    println(sin_pi);
+    println(cos_pi);
+    println(sqrt_val);
+    println(power_val);
+
+    // Random numbers
+    random_num = random(): int;
+    random_range = random_range(1, 100): int;
+
+    println("Random numbers:");
+    println(random_num);
+    println(random_range);
+
+    // Type conversions
+    age = 25;
+    age_str = str(age): string;
+    pi_str = str_float(pi): string;
+
+    println("Type conversions:");
+    println(age_str);
+    println(pi_str);
+
+    // Input (commented out for automated testing)
+    // user_input = input("Enter your name: "): string;
+    // println(user_input);
+}
