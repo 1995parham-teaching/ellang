@@ -1,9 +1,9 @@
 import ply.yacc as yacc
 
-from ..lexer import Lexer
-from ..gen.tac import Elseif, Param, Rel, TAC, LValue
-from ..gen.qr import QuadRuple
 from ..gen.codegenerator import CodeGenerator
+from ..gen.qr import QuadRuple
+from ..gen.tac import TAC, Elseif, LValue, Param, Rel
+from ..lexer import Lexer
 
 m = Lexer()
 m.build()
@@ -90,10 +90,14 @@ class Parser:
         | FLOAT
         | BOOLEAN"""
         # convert the types into c compatible types
-        if p[1] == "int" or p[1] == "bool":
+        if p[1] == "int":
             p[0] = "int"
+        elif p[1] == "bool":
+            p[0] = "bool"
+        elif p[1] == "float":
+            p[0] = "float"
         else:
-            p[0] = "double"
+            p[0] = "int"  # default
 
     @staticmethod
     def p_iddec(p):
@@ -191,7 +195,7 @@ class Parser:
             p[0] = LValue(id=p[1])
         else:
             if len(p[2]) > 1:
-                raise ValueError("ellang doesn't support multi dimentional arrays")
+                raise ValueError("ellang doesn't support multi dimensional arrays")
             p[0] = LValue(id=p[1])
 
             d = p[2][0]
@@ -209,9 +213,7 @@ class Parser:
 
     def p_case(self, p):
         """case : WHERE const COLON stmtlist"""
-        p[0] = Elseif(
-            condition=p[2], stmt=self.code_generator.statement_from_block(p[4])
-        )
+        p[0] = Elseif(condition=p[2], stmt=self.code_generator.statement_from_block(p[4]))
 
     @staticmethod
     def p_cases(p):
@@ -263,12 +265,12 @@ class Parser:
         p[0] = p[1]
 
     def p_stmt_print(self, p):
-        """stmt : PRINT LRB ID RRB SEMICOLON"""
-        p[0] = self.code_generator.print_(p[3])
+        """stmt : PRINT LRB exp RRB SEMICOLON"""
+        p[0] = self.code_generator.print_exp(p[3])
 
     def p_stmt_println(self, p):
-        """stmt : PRINTLN LRB ID RRB SEMICOLON"""
-        p[0] = self.code_generator.print_(p[3], True)
+        """stmt : PRINTLN LRB exp RRB SEMICOLON"""
+        p[0] = self.code_generator.print_exp(p[3], True)
 
     def p_stmt_while(self, p):
         """stmt : WHILE LRB exp RRB stmt"""
@@ -402,8 +404,14 @@ class Parser:
         pass
 
     def p_error(self, p):
-        print(p.value)
-        raise Exception("Syntax error at", p)
+        if p:
+            print(f"Syntax error at token {p.type} (value: {p.value}) at line {p.lineno}")
+        else:
+            print("Syntax error at EOF")
+        if p:
+            raise Exception("Syntax error at", p)
+        else:
+            raise Exception("Syntax error: unexpected end of file")
 
     def build(self, **kwargs):
         return yacc.yacc(module=self, **kwargs)
