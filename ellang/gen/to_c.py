@@ -1,12 +1,12 @@
 import io
 import pathlib
-from typing import List
+
 from .qr import QuadRuple
 from .symtable import SymbolTable
 
 
 class ToC:
-    def __init__(self, quadruples: List[QuadRuple], root_symtable: SymbolTable):
+    def __init__(self, quadruples: list[QuadRuple], root_symtable: SymbolTable):
         self.quadruples = quadruples
         self.root_symtable = root_symtable
 
@@ -59,9 +59,7 @@ class ToC:
         output.write("\n\n")
 
     @staticmethod
-    def replace_forward_labels(
-        quadruples: List[QuadRuple], to_replace: List[str], target: str
-    ):
+    def replace_forward_labels(quadruples: list[QuadRuple], to_replace: list[str], target: str):
         """
         Replace labels on forward jump, because this function is called with the new list of quadruples
         so it doesn't contain the next instruction at the replacement phase.
@@ -78,8 +76,8 @@ class ToC:
         These statements are jump place holders and can be merged
         with their next statements.
         """
-        clean_quadruples: List[QuadRuple] = []
-        to_replace: List[str] = []
+        clean_quadruples: list[QuadRuple] = []
+        to_replace: list[str] = []
 
         for qr in self.quadruples:
             if qr.operator == "":
@@ -88,9 +86,7 @@ class ToC:
                 if len(to_replace) != 0:
                     actual_label = to_replace[0] if qr.label == "" else qr.label
                     qr.label = actual_label
-                    self.replace_forward_labels(
-                        clean_quadruples, to_replace, actual_label
-                    )
+                    self.replace_forward_labels(clean_quadruples, to_replace, actual_label)
                     to_replace = []
                 clean_quadruples.append(qr)
         self.quadruples = clean_quadruples
@@ -142,9 +138,7 @@ class ToC:
         output.write("\n\n")
 
         # create main array segment with the added array codes
-        output.write(
-            "\t// main array segment instance that is used for dynamic arrays\n"
-        )
+        output.write("\t// main array segment instance that is used for dynamic arrays\n")
         output.write("\tstruct arrays ell_arrays;\n")
         output.write("\tell_arrays = arrays_create();\n")
         output.write("\n\n")
