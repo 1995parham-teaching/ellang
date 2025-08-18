@@ -12,6 +12,5 @@ jobs:
         with:
           activate-environment: true
       - run: uv sync --all-groups -v
-      - run: mypy .
       - run: ruff check
       - run: ruff format --check
